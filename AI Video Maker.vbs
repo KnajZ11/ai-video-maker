@@ -1,4 +1,4 @@
-' Запуск пульта как приложения: сервер стартует скрытно, окно — Chromium/Edge в режиме --app.
+' Запуск AI Video Maker как приложения: сервер стартует скрытно, окно — Chromium/Edge в режиме --app.
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 dir = fso.GetParentFolderName(WScript.ScriptFullName)

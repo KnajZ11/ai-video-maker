@@ -1,4 +1,4 @@
-// Локальный «Пульт производства»: только 127.0.0.1, без внешних зависимостей и без выхода в сеть.
+// Локальный «AI Video Maker»: только 127.0.0.1, без внешних зависимостей и без выхода в сеть.
 
 import http from 'node:http'
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
@@ -353,7 +353,7 @@ const server = http.createServer(async (req, res) => {
     if (res.headersSent) return
     if (error instanceof ConflictError) return sendJson(res, 409, { error: error.message, ...error.data })
     if (error instanceof ValidationError) return sendJson(res, 400, { error: error.message })
-    console.error('[пульт] ошибка:', error.message)
+    console.error('[AI Video Maker] ошибка:', error.message)
     sendJson(res, 500, { error: 'ошибка сервера; подробности — в окне запуска' })
   }
 })
@@ -379,7 +379,7 @@ function openAppWindow(target) {
   ]
   const exe = candidates.find((p) => existsSync(p))
   if (!exe) return openBrowser(target)
-  const profileDir = join(process.env.LOCALAPPDATA || join(process.env.USERPROFILE || '.', 'AppData', 'Local'), 'II-Content-Pult', 'browser')
+  const profileDir = join(process.env.LOCALAPPDATA || join(process.env.USERPROFILE || '.', 'AppData', 'Local'), 'AI-Video-Maker', 'browser')
   mkdirSync(profileDir, { recursive: true })
   try {
     const child = spawn(exe, [
@@ -408,7 +408,7 @@ server.on('error', (error) => {
       launchRequested(url)
       process.exit(0)
     }
-    console.error(`Порт ${PORT} уже занят — возможно, пульт уже открыт: ${url}`)
+    console.error(`Порт ${PORT} уже занят — возможно, AI Video Maker уже открыт: ${url}`)
   } else {
     console.error('Сервер не запустился:', error.message)
   }
@@ -417,7 +417,7 @@ server.on('error', (error) => {
 
 server.listen(PORT, HOST, () => {
   const url = `http://${HOST}:${PORT}/`
-  console.log(`Пульт производства: ${url}`)
+  console.log(`AI Video Maker: ${url}`)
   console.log('Остановить: Ctrl+C в этом окне.')
   launchRequested(url)
 })

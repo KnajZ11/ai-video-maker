@@ -1,4 +1,4 @@
-// Палитра команд (Ctrl+K): быстрый переход по проектам, кадрам и действиям пульта.
+// Палитра команд (Ctrl+K): быстрый переход по проектам, кадрам и действиям AI Video Maker.
 
 import { state, confirmLeave } from './state.js'
 import { h, api, askConfirm } from './lib.js'
@@ -27,13 +27,13 @@ function buildActions() {
     { group: 'Разделы', title: 'Приёмка файла', hint: 'ffprobe, громкость, контактный лист', keywords: 'qa проверка видео приёмка', run: () => showQa() },
     {
       group: 'Приложение',
-      title: 'Завершить пульт',
+      title: 'Завершить AI Video Maker',
       hint: 'остановить локальный сервер',
       keywords: 'quit exit закрыть выключить остановить сервер',
       run: async () => {
         const ok = await askConfirm({
-          title: 'Завершить пульт?',
-          text: 'Локальный сервер остановится, окно приложения можно закрыть. Следующий запуск — ярлык «Пульт производства».',
+          title: 'Завершить AI Video Maker?',
+          text: 'Локальный сервер остановится, окно приложения можно закрыть. Следующий запуск — ярлык «AI Video Maker».',
           confirmText: 'Завершить',
           danger: true,
         })
@@ -41,7 +41,7 @@ function buildActions() {
         try { await api('/api/app/quit', { method: 'POST' }) } catch (error) {
           if (!/сет|fetch|network/i.test(error.message)) throw error
         }
-        document.getElementById('app').replaceChildren(h('div', { class: 'card empty', text: 'Пульт остановлен. Окно можно закрыть.' }))
+        document.getElementById('app').replaceChildren(h('div', { class: 'card empty', text: 'AI Video Maker остановлен. Окно можно закрыть.' }))
       },
     },
   ]

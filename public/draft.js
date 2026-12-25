@@ -38,7 +38,7 @@ export function openDraftModal({ project, onSave, onCreated }) {
         h('h3', { text: 'Черновик агенту' }),
         h('p', { class: 'muted small', text: `${project.project || project.rel} · кадров: ${project.shots.length}` })),
       h('button', { class: 'btn ghost', type: 'button', text: 'Закрыть', onclick: close })),
-    h('p', { class: 'task-warning', text: 'Текущие правки сохранятся. В папке проекта появится файл задания «Черновик» с названием, пожеланиями и текущими кадрами; статусы кадров не меняются. Пульт сам агенту ничего не отправляет — я заберу заявку, когда ты скажешь в чате «Забери черновик из пульта».' }),
+    h('p', { class: 'task-warning', text: 'Текущие правки сохранятся. В папке проекта появится файл задания «Черновик» с названием, пожеланиями и текущими кадрами; статусы кадров не меняются. AI Video Maker сам агенту ничего не отправляет — я заберу заявку, когда ты скажешь в чате «Забери черновик из AI Video Maker».' }),
     h('label', { class: 'field' },
       h('span', { class: 'field-title', text: 'Пожелания (необязательно)' }),
       note),

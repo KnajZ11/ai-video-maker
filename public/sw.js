@@ -1,7 +1,7 @@
 // Service worker приложения: кэширует только оболочку (HTML/CSS/JS/иконки).
 // Данные (/api/*) всегда идут из локального Node-сервера, без офлайн-подмены.
 
-const CACHE = 'pult-shell-v2'
+const CACHE = 'avm-shell-v3'
 const SHELL = [
   '/', '/style.css', '/app.js', '/state.js', '/lib.js', '/projects.js', '/dashboard.js', '/draft.js',
   '/shot-card.js', '/shot-preview.js', '/shot-picker.js', '/idea-help.js', '/fit.js',
@@ -10,7 +10,7 @@ const SHELL = [
 ]
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch((error) => console.warn('[пульт] оболочка не закэширована:', error)))
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch((error) => console.warn('[AI Video Maker] оболочка не закэширована:', error)))
   self.skipWaiting()
 })
 
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         if (response.ok) {
           const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch((error) => console.warn('[пульт] кэш не обновлён:', error))
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch((error) => console.warn('[AI Video Maker] кэш не обновлён:', error))
         }
         return response
       })

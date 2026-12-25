@@ -1,8 +1,8 @@
-// Лента правок проекта: кто менял (владелец, агент, пульт), что и когда.
+// Лента правок проекта: кто менял (владелец, агент, AI Video Maker), что и когда.
 
 import { h, api, fmtTime } from './lib.js'
 
-const ACTOR = { owner: 'владелец', agent: 'агент', pult: 'пульт' }
+const ACTOR = { owner: 'владелец', agent: 'агент', pult: 'AI Video Maker' }
 
 export function actorLabel(actor) {
   return ACTOR[actor] || actor || '—'

@@ -43,7 +43,7 @@ function updateRemoteBanner() {
   box.classList.remove('hidden')
   const who = remote.lastEdit ? editLine(remote.lastEdit) : 'файл изменился на диске'
   const text = state.dirty
-    ? `На диске новые правки (${who}). Если сохранить сейчас, пульт предложит выбрать: оставить свои или загрузить свежие.`
+    ? `На диске новые правки (${who}). Если сохранить сейчас, AI Video Maker предложит выбрать: оставить свои или загрузить свежие.`
     : `Файл обновлён: ${who}.`
   box.replaceChildren(h('div', { class: 'notice warn sync-banner' },
     h('span', { text }),
@@ -573,7 +573,7 @@ function showDraftModal() {
         applyProjectData(fresh)
         state.dirty = false
         state.saveLabel = 'Сохранено'
-        state.projectMessage = h('div', { class: 'notice ok', text: `Заявка на черновик создана: ${result.file}. Скажи мне в чат: «Забери черновик из пульта».` })
+        state.projectMessage = h('div', { class: 'notice ok', text: `Заявка на черновик создана: ${result.file}. Скажи мне в чат: «Забери черновик из AI Video Maker».` })
         renderProject()
         showPlanModal({
           title: 'Черновик агенту',
@@ -606,7 +606,7 @@ function showAgentTaskModal() {
         state.styleDraft = fresh.stylePreset ?? null
         state.dirty = false
         state.saveLabel = 'Сохранено'
-        state.projectMessage = h('div', { class: 'notice ok', text: `Задание создано: ${result.file}. Все кадры — «в работе». Скажи мне в чат: «Забери задание из пульта».` })
+        state.projectMessage = h('div', { class: 'notice ok', text: `Задание создано: ${result.file}. Все кадры — «в работе». Скажи мне в чат: «Забери задание из AI Video Maker».` })
         renderProject()
         showPlanModal({
           title: `Задание агенту: ${result.title}`,

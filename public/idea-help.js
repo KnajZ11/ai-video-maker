@@ -1,4 +1,4 @@
-// «Доработать» описание кадра: пульт задаёт недостающие вопросы и собирает черновик
+// «Доработать» описание кадра: AI Video Maker задаёт недостающие вопросы и собирает черновик
 // без ИИ, а кнопка «Попросить агента» пишет заявку в задания\ проекта.
 
 import { h, api, showPlanModal } from './lib.js'
@@ -147,7 +147,7 @@ export function openIdeaHelp({ shot, shotType, projectRel, onApply, onSave }) {
         h('h3', { text: `Доработать — кадр #${shot.id} «${shot.title || 'без названия'}»` }),
         h('p', { class: 'muted small', text: shotType ? `Ракурс: ${shotType.title} — ${shotType.short}` : 'Ракурс не выбран — можно выбрать в карточке.' })),
       h('button', { class: 'btn ghost', type: 'button', text: 'Закрыть', onclick: close })),
-    h('p', { class: 'task-warning', text: 'Пульт не сочиняет за тебя: он добавляет к твоим словам то, что ты укажешь. Полную переработку текста и промптов сделаю я по кнопке «Попросить агента».' }),
+    h('p', { class: 'task-warning', text: 'AI Video Maker не сочиняет за тебя: он добавляет к твоим словам то, что ты укажешь. Полную переработку текста и промптов сделаю я по кнопке «Попросить агента».' }),
     h('label', { class: 'field' },
       h('span', { class: 'field-title', text: 'Твоё описание' }),
       baseArea),

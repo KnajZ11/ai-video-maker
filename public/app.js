@@ -1,4 +1,4 @@
-// Точка входа локального пульта: навигация и запуск первого экрана.
+// Точка входа локального приложения AI Video Maker: навигация и запуск первого экрана.
 
 import { state, confirmLeave } from './state.js'
 import { showProjects } from './dashboard.js'
@@ -46,7 +46,7 @@ window.addEventListener('keydown', (event) => {
 
 window.addEventListener('load', () => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('[пульт] service worker не зарегистрирован:', error))
+    navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('[AI Video Maker] service worker не зарегистрирован:', error))
   }
 })
 

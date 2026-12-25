@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Правка проекта агентом через API пульта: точечный PATCH с проверкой ревизии.
+// Правка проекта агентом через API AI Video Maker: точечный PATCH с проверкой ревизии.
 // Пример: node pult-edit.mjs patch "Заказы/2026-12-24-01" patch.json
 // patch.json: { "shotEdits": [{ "id": "1", "set": { "shotType": "orbit" } }], "settings": { "targetDuration": 30 } }
 
@@ -23,7 +23,7 @@ async function request(path, options = {}) {
 
 if (command !== 'patch' || !rel || !file) {
   console.log('Использование: node pult-edit.mjs patch "<проект>" <patch.json|->')
-  console.log('Пульт должен быть запущен (http://127.0.0.1:4318). Патч: shotEdits [{id,set:{...}}], addShots, removeShotIds, settings {project, kind, stylePreset, targetDuration}, expectedRevision.')
+  console.log('AI Video Maker должен быть запущен (http://127.0.0.1:4318). Патч: shotEdits [{id,set:{...}}], addShots, removeShotIds, settings {project, kind, stylePreset, targetDuration}, expectedRevision.')
   process.exit(1)
 }
 
