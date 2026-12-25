@@ -1,0 +1,64 @@
+// Модальное окно «Задание агенту»: выбор 3D в Blender или мастер-кадров и создание файла задания.
+
+import { h, api } from './lib.js'
+
+export function openAgentTaskModal({ project, onSave, onCreated }) {
+  const overlay = h('div', { class: 'modal-overlay', role: 'dialog', 'aria-modal': 'true' })
+  const close = () => {
+    document.removeEventListener('keydown', onKey)
+    overlay.remove()
+  }
+  const onKey = (event) => { if (event.key === 'Escape') close() }
+  const errorBox = h('div', { class: 'small' })
+  const buttons = []
+
+  const choose = async (type) => {
+    buttons.forEach((button) => { button.disabled = true })
+    errorBox.replaceChildren()
+    try {
+      await onSave()
+      const result = await api('/api/agent-task?rel=' + encodeURIComponent(project.rel), {
+        method: 'POST', body: JSON.stringify({ type }),
+      })
+      close()
+      await onCreated(result)
+    } catch (error) {
+      errorBox.replaceChildren(h('div', { class: 'notice fail error-box', text: error.message }))
+      buttons.forEach((button) => { button.disabled = false })
+    }
+  }
+
+  const options = [
+    { type: 'blender3d', title: '3D в Blender', text: 'Собрать сцену и болванку в Blender: камеры, движение, тайминг и playblast по кадрам шот-листа.' },
+    { type: 'master-frames', title: 'Мастер-кадры', text: 'Сделать мастер-кадры 9:16 по промптам мастер-кадра (promptFrame) и фото-референсам.' },
+  ]
+  const optionCards = options.map((option) => {
+    const button = h('button', { class: 'btn primary', type: 'button', text: `Создать: ${option.title}`, onclick: () => choose(option.type) })
+    buttons.push(button)
+    return h('div', { class: 'task-option' },
+      h('h4', { text: option.title }),
+      h('p', { text: option.text }),
+      h('div', {}, button),
+    )
+  })
+
+  overlay.appendChild(h('div', { class: 'modal modal-mid' },
+    h('div', { class: 'modal-head' },
+      h('div', {},
+        h('h3', { text: 'Задание агенту' }),
+        h('p', { class: 'muted small', text: `${project.project || project.rel} · кадров: ${project.shots.length}` }),
+      ),
+      h('button', { class: 'btn ghost', type: 'button', text: 'Закрыть', onclick: close }),
+    ),
+    h('p', { class: 'task-warning', text: 'Текущие правки сохранятся. В папке проекта появится файл задания со списком кадров, промптами, фото и файлами; все кадры получат статус «в работе».' }),
+    h('div', { class: 'task-options' }, optionCards),
+    errorBox,
+    h('div', { class: 'modal-actions' },
+      h('span', { class: 'muted small', text: 'Задание забираю я, когда ты скажешь в чате.' }),
+      h('button', { class: 'btn', type: 'button', text: 'Отмена', onclick: close }),
+    ),
+  ))
+  overlay.addEventListener('mousedown', (event) => { if (event.target === overlay) close() })
+  document.addEventListener('keydown', onKey)
+  document.body.appendChild(overlay)
+}

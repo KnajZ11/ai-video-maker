@@ -1,0 +1,19 @@
+# секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+# зависимости и кэши
+node_modules/
+.cache/
+
+# временные файлы и логи
+*.log
+*.tmp
+*.bak
+*.swp
+
+# служебный мусор ОС
+.DS_Store
+Thumbs.db
+desktop.ini

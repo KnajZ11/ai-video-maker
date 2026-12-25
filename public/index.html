@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1324">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Пульт производства — ИИ -контент</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5v15l7-4.5 7 4.5v-15z"/></svg>
+        </div>
+        <div class="brand-text">
+          <strong>Пульт</strong>
+          <span>производства</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Разделы">
+        <button type="button" id="nav-projects" class="nav-item">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Проекты и заказы</span>
+        </button>
+        <button type="button" id="nav-qa" class="nav-item">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg>
+          <span>Приёмка файла</span>
+        </button>
+        <button type="button" id="nav-command" class="nav-item command-nav">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Команды</span>
+          <kbd class="kbd">Ctrl K</kbd>
+        </button>
+      </nav>
+      <button type="button" id="install-app" class="install-btn hidden">Установить приложение</button>
+      <div class="side-note">
+        <span class="dot"></span>
+        <div>
+          <strong>ИИ -контент</strong><br>
+          локально · 127.0.0.1
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <main id="app" class="wrap">
+        <p class="muted">Загрузка…</p>
+      </main>
+      <footer class="foot">
+        Работает только на этом компьютере. Данные — в папке «ИИ -контент»; в интернет ничего не отправляется.
+      </footer>
+    </div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
