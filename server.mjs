@@ -19,6 +19,7 @@ import { createDraftRequest } from './lib/draft-request.mjs'
 import { fileRevision } from './lib/revision.mjs'
 import { appendActivity, diffSnapshots, normalizeActor, readActivity, summarizeDiff } from './lib/activity.mjs'
 import { applyProjectPatch, assertRevision, openProjectFolder, revisionPayload } from './lib/agent-edit.mjs'
+import { undoProject, redoProject } from './lib/undo.mjs'
 
 const HOST = '127.0.0.1'
 const PORT = Number(process.env.PORT) || 4318
@@ -213,6 +214,16 @@ async function handleApi(req, res, url) {
     const rel = url.searchParams.get('rel') || ''
     const body = await readJson(req)
     return sendJson(res, 200, applyProjectPatch(ROOT, rel, body, actorOf(req, 'agent', body)))
+  }
+  if (route === 'POST /api/project/undo') {
+    const rel = url.searchParams.get('rel') || ''
+    const body = await readJson(req)
+    return sendJson(res, 200, undoProject(ROOT, rel, body, actorOf(req, 'agent', body)))
+  }
+  if (route === 'POST /api/project/redo') {
+    const rel = url.searchParams.get('rel') || ''
+    const body = await readJson(req)
+    return sendJson(res, 200, redoProject(ROOT, rel, body, actorOf(req, 'agent', body)))
   }
   if (route === 'POST /api/build-prompts') {
     const rel = url.searchParams.get('rel') || ''
