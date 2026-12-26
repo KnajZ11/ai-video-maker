@@ -18,6 +18,7 @@ node pult-edit.mjs history "<проект>" [--limit 10] [--json] # лента �
 node pult-edit.mjs patch "<проект>" <patch.json|-> [--json] # точечная правка с ревизией
 node pult-edit.mjs undo "<проект>" [--json]                 # откатить последнюю правку
 node pult-edit.mjs redo "<проект>" [--json]                 # повторить отменённую правку
+node pult-edit.mjs --version [--json]                       # версия приложения и дата обновления (без сервера)
 node pult-edit.mjs --help
 ```
 
@@ -63,4 +64,8 @@ node pult-edit.mjs --help
   локальный слой (графика, титры, фото, 2.5D). Задание агенту по услуге — тип `service`.
 - Не править шот-лист напрямую в обход ревизий и не запускать платные сервисы: пульт только
   хранит план, промпты и задания. Задания и черновики агент забирает из `задания/`.
+- Версия студии — `lib/version.mjs` (`APP_VERSION`, `APP_UPDATED`), её отдают `GET /api/health`
+  и `pult-edit.mjs --version`. При любом обновлении студии поднимай версию по semver и в том же
+  коммите меняй `CHANGELOG.md`, `public/sw.js` (`avm-shell-<версия>`) и строку «Текущая версия»
+  в `README.md`; иначе `test/version.test.mjs` упадёт.
 - Посты, заказы и чужие папки вне `ИИ -контент` не трогать. Секреты и токены не писать.

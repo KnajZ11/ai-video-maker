@@ -28,7 +28,7 @@ const PROJECT = {
 
 test('pult-cli: разбор флагов, --limit и ошибок', () => {
   const parsed = parseArgs(['patch', 'Заказы/1', '-', '--json', '--limit=5'])
-  assert.deepEqual(parsed, { command: 'patch', args: ['Заказы/1', '-'], flags: { json: true, help: false, limit: 5 } })
+  assert.deepEqual(parsed, { command: 'patch', args: ['Заказы/1', '-'], flags: { json: true, help: false, version: false, limit: 5 } })
   assert.throws(() => parseArgs(['history', 'x', '--limit', '0']), /--limit.*1–100|1 до 100/)
   assert.throws(() => parseArgs(['history', 'x', '--limit', '101']), /--limit/)
   assert.throws(() => parseArgs(['preview', '--bad']), /неизвестный флаг/)

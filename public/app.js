@@ -1,11 +1,25 @@
 // Точка входа локального приложения AI Video Maker: навигация и запуск первого экрана.
 
 import { state, confirmLeave } from './state.js'
+import { api } from './lib.js'
 import { showProjects } from './dashboard.js'
 import { showQa } from './qa.js'
 import { initCommandPalette } from './command.js'
 
 let installPrompt = null
+
+async function loadAppVersion() {
+  const node = document.getElementById('app-version')
+  if (!node) return
+  try {
+    const info = await api('/api/health')
+    if (!info?.version) throw new Error('версия не пришла')
+    node.textContent = `версия ${info.version}`
+    if (info.updated) node.title = `обновлено ${info.updated}`
+  } catch {
+    node.textContent = 'версия недоступна'
+  }
+}
 
 window.addEventListener('studio:go-projects', () => { showProjects() })
 
@@ -57,4 +71,5 @@ window.addEventListener('beforeunload', (event) => {
   }
 })
 
+loadAppVersion()
 showProjects()

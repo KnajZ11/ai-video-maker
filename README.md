@@ -4,6 +4,20 @@
 этом же компьютере: Node-сервер на `127.0.0.1`, окно Edge/Chrome в режиме `--app` (без адресной
 строки и вкладок), PWA-манифест и иконки; без npm-пакетов, без обращений в интернет.
 
+## Версия
+
+Текущая версия: **1.0.0** (2026-12-26). Источник — `lib/version.mjs` (`APP_NAME`, `APP_VERSION`,
+`APP_UPDATED`), список изменений — `CHANGELOG.md`. Версия видна в боковой панели приложения
+(подпись берётся из `GET /api/health`), в `GET /api/health` (`name`, `version`, `updated`) и в
+`node pult-edit.mjs --version` (`--json` — машинный вывод).
+
+Правило обновлений: каждое изменение студии поднимает версию по semver — **patch** для
+исправлений, **minor** для новых возможностей, **major** для несовместимых изменений API или
+форматов данных. В том же коммите меняются: `lib/version.mjs` (`APP_VERSION`, `APP_UPDATED`),
+верхняя запись `CHANGELOG.md`, `public/sw.js` (`CACHE = 'avm-shell-<версия>'`, чтобы PWA
+сбросила старую оболочку) и строка «Текущая версия» в этом README. Тест `test/version.test.mjs`
+падает, если эти места разошлись.
+
 ## Запуск
 
 1. Ярлык **«AI Video Maker»** на рабочем столе (или `AI Video Maker.vbs` / `AI Video Maker.cmd` в папке
@@ -248,10 +262,10 @@
 
 ```
 cd "D:\Проги\прожки\Из нета\Бизнес\Магазин V2\ИИ -контент\инструменты\studio"
-node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs
+node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs test\version.test.mjs
 ```
 
-68 тестов: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
+70 тестов: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
 стиль (`stylePreset`), тип (`kind`), задание агенту (файл задания, промпты, фото/файлы, статус «в работе»,
 проверка `agentTask`), каталог ракурсов (`shotType`: 26 вариантов, валидация, вставка в промпты, план и
 задание), подсказки ракурса по описанию/длительности/блоку, заявка «Доработка описаний» (файл, без
@@ -275,7 +289,9 @@ faststart по атомам, оценка эталонного и бракова
 (`lib/reviews.mjs`: добавление, закрытие, удаление, проверка кадра), библиотека ассетов
 (`lib/assets.mjs`: типы, пропуск служебных папок, счётчики), примеры видео (`lib/examples.mjs`:
 снимок готового проекта, новый заказ из примера без файлов и со статусами «идея», отказы),
-экспорт плана (`lib/export-plan.mjs`: Markdown и HTML с экранированием, секции ревью/генераций/заданий).
+экспорт плана (`lib/export-plan.mjs`: Markdown и HTML с экранированием, секции ревью/генераций/заданий),
+версия приложения (`lib/version.mjs`, CLI `--version`/`-v`: semver, дата и синхронность `CHANGELOG.md`,
+`README.md` и `CACHE` в `sw.js`).
 
 ## Как устроен код
 
@@ -283,13 +299,16 @@ faststart по атомам, оценка эталонного и бракова
 - `lib/api.mjs` — основные маршруты (проект, заказы, правки, задания, медиа, приёмка);
   `lib/api-features.mjs` — генерации, ревью, ассеты, примеры, экспорт, задания, `GET /api/assets`.
   Помощники: `lib/http.mjs` (JSON/чтение тела/актор), `lib/static.mjs` (таблица файлов, MIME,
-  `/cache/`), `lib/app-window.mjs` (запуск Edge/Chrome для окна и PDF).
+  `/cache/`), `lib/app-window.mjs` (запуск Edge/Chrome для окна и PDF), `lib/version.mjs` (версия).
+  `CHANGELOG.md` — история версий; `test/version.test.mjs` сверяет её, README и `sw.js` с
+  `APP_VERSION`.
 - `public/projects.js` (~280 строк) собирает страницу проекта; `project-session.js` —
   загрузка/ревизия/баннер внешних правок; `project-view.js` — панели услуги, стиля, конвейера,
   ленты и заданий; `project-actions.js` — сохранение, промпты, задания, удаление, откат,
   добавление/удаление/перемещение кадров; `assets-panel.js`, `generations.js`, `reviews.js`,
   `export-modal.js` — новые панели и модалки; `dashboard.js` — проекты/заказы/примеры;
-  `qa.js` — приёмка с профилями. Кэш оболочки PWA — `avm-shell-v7` (`sw.js`).
+  `qa.js` — приёмка с профилями. Кэш оболочки PWA — `avm-shell-<версия>` (`sw.js`), подпись
+  версии в боковой панели — `#app-version` (заполняет `app.js` из `/api/health`).
 
 ## Ограничения MVP
 
