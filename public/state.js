@@ -15,6 +15,8 @@ export const state = {
   shotTypes: [],
   shotTypeGroups: [],
   orderFormOpen: false,
+  shotCompact: false,
+  settingsOpen: true,
   shotQuery: '',
   shotStatus: 'all',
   videos: [],

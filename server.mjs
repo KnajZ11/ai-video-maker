@@ -21,6 +21,7 @@ import { appendActivity, diffSnapshots, normalizeActor, readActivity, summarizeD
 import { applyProjectPatch, assertRevision, openProjectFolder, revisionPayload } from './lib/agent-edit.mjs'
 import { undoProject, redoProject } from './lib/undo.mjs'
 import { getService, publicServices } from './lib/services.mjs'
+import { listProjectTasks, readProjectTask } from './lib/tasks.mjs'
 
 const HOST = '127.0.0.1'
 const PORT = Number(process.env.PORT) || 4318
@@ -153,6 +154,7 @@ function projectPayload(rel) {
     kind: data.kind === 'order' || data.kind === 'project' ? data.kind : (rel.startsWith('Заказы/') ? 'order' : 'project'),
     service: getService(data.service)?.id || null,
     services: publicServices(),
+    tasks: listProjectTasks(ROOT, rel),
     agentTask: data.agentTask && typeof data.agentTask === 'object' ? data.agentTask : null,
     styles: publicStyles(),
     shotTypes: publicShotTypes(),
@@ -194,6 +196,11 @@ async function handleApi(req, res, url) {
     const { abs } = openProjectFolder(ROOT, rel)
     const head = revisionPayload(ROOT, rel)
     return sendJson(res, 200, { ...head, lastEdit: readActivity(abs)[0] || null })
+  }
+  if (route === 'GET /api/task') {
+    const rel = url.searchParams.get('rel') || ''
+    const name = url.searchParams.get('name') || ''
+    return sendJson(res, 200, { ok: true, ...readProjectTask(ROOT, rel, name) })
   }
   if (route === 'GET /api/activity') {
     const rel = url.searchParams.get('rel') || ''

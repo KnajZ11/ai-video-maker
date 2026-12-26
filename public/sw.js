@@ -1,7 +1,7 @@
 // Service worker приложения: кэширует только оболочку (HTML/CSS/JS/иконки).
 // Данные (/api/*) всегда идут из локального Node-сервера, без офлайн-подмены.
 
-const CACHE = 'avm-shell-v5'
+const CACHE = 'avm-shell-v6'
 const SHELL = [
   '/', '/style.css', '/app.js', '/state.js', '/lib.js', '/projects.js', '/dashboard.js', '/draft.js',
   '/services.js', '/shot-card.js', '/shot-preview.js', '/shot-picker.js', '/idea-help.js', '/fit.js',

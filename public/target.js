@@ -2,7 +2,7 @@
 
 import { state } from './state.js'
 import { h, fmtSec } from './lib.js'
-import { servicePresets, refreshServiceBudget } from './services.js'
+import { servicePresets, refreshServiceBudget, servicePlanFor } from './services.js'
 
 function targetPresets() {
   return servicePresets(state.project)
@@ -85,6 +85,16 @@ export function updateSummary() {
   ]
   if (target !== null) {
     chips.push(h('span', { class: `chip ${match ? 'ok' : 'warn'}`, text: match ? `цель ${fmtSec(target)} с · совпадает` : `цель ${fmtSec(target)} с · ${diff > 0 ? '+' : ''}${fmtSec(diff)} с` }))
+  }
+  const plan = servicePlanFor(state.project, target)
+  if (plan) {
+    const plannedTotal = plan.planned.images + plan.planned.clips
+    const budgetTotal = plan.budget.images + plan.budget.clips
+    chips.push(h('span', {
+      class: `chip ${plan.within ? 'ok' : 'fail'}`,
+      title: `Мастер-кадры + ИИ-видео: план ${plan.planned.images} + ${plan.planned.clips}, бюджет ${plan.budget.images} + ${plan.budget.clips}`,
+      text: `ИИ-генерации ${plannedTotal} из ${budgetTotal}`,
+    }))
   }
   node.replaceChildren(...chips)
   refreshServiceBudget()

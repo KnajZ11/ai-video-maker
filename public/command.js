@@ -49,8 +49,10 @@ function buildActions() {
   if (state.view === 'project' && project) {
     actions.push(
       { group: 'Проект', title: 'Сохранить проект', hint: 'Ctrl+S', keywords: 'save сохранить', run: () => clickId('save-project') },
+      { group: 'Проект', title: 'Отменить правку', hint: 'Ctrl+Z', keywords: 'undo откат отменить история', run: () => clickId('undo-project') },
+      { group: 'Проект', title: 'Повторить правку', hint: 'Ctrl+Shift+Z', keywords: 'redo повтор история', run: () => clickId('redo-project') },
       { group: 'Проект', title: 'Собрать промпты', hint: 'план сборки', keywords: 'prompts промпты собрать план', run: () => clickId('build-prompts') },
-      { group: 'Проект', title: 'Задание агенту', hint: '3D в Blender или мастер-кадры', keywords: 'agent task задание агенту', run: () => clickId('agent-task') },
+      { group: 'Проект', title: 'Задание агенту', hint: '3D, мастер-кадры или по услуге', keywords: 'agent task задание агенту услуга', run: () => clickId('agent-task') },
       { group: 'Проект', title: 'Лента правок', hint: 'кто и что менял', keywords: 'history activity журнал лента правки', run: () => window.dispatchEvent(new CustomEvent('studio:open-activity')) },
       { group: 'Проект', title: 'Обновить из файла', hint: 'если правил агент', keywords: 'refresh reload обновить перечитать', run: () => window.dispatchEvent(new CustomEvent('studio:refresh-project')) },
       { group: 'Проект', title: 'Добавить кадр', hint: 'новый кадр в конец', keywords: 'add shot кадр добавить', run: () => { document.querySelector('.add-shot')?.click() } },

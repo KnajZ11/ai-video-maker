@@ -21,6 +21,7 @@ function applyProjectData(data) {
   state.shotTypes = Array.isArray(data.shotTypes) ? data.shotTypes : []
   state.shotTypeGroups = Array.isArray(data.shotTypeGroups) ? data.shotTypeGroups : []
   state.styleDraft = data.stylePreset ?? null
+  state.settingsOpen = !data.service || !data.stylePreset
   state.remote = null
   state.saveLabel = 'Сохранить'
 }
@@ -156,6 +157,7 @@ function servicePanel() {
     onchange: (event) => {
       syncDrafts()
       project.service = event.target.value || null
+      state.settingsOpen = true
       markDirty()
       renderProject()
       document.getElementById('service-select')?.focus()
@@ -182,6 +184,7 @@ function stylePanel() {
       const note = document.getElementById('style-note')
       if (note) note.textContent = styleDescription(state.styleDraft)
       markDirty()
+      updateSettingsBrief()
     },
   },
   h('option', { value: '', selected: !current, text: 'не выбран' }),
@@ -236,10 +239,140 @@ function shotIds(shots, limit = 6) {
 function focusShot(shotId, focusIdea = false) {
   const card = document.querySelector(`.shot-card[data-shot-id="${CSS.escape(String(shotId))}"]`)
   if (!card) return
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
   card.classList.add('flash')
   window.setTimeout(() => card.classList.remove('flash'), 1400)
   if (focusIdea) card.querySelector('.idea-input')?.focus({ preventScroll: true })
+}
+
+const STATUS_TONE = { 'идея': 'idea', 'в работе': 'work', 'черновик': 'draft', 'принято': 'ok', 'готов': 'ok', 'брак': 'fail' }
+
+function statusTone(status) {
+  return STATUS_TONE[status] || 'other'
+}
+
+function settingsBrief(project, target) {
+  const service = currentService(project)
+  const styleId = state.styleDraft ?? project?.stylePreset
+  const style = (project?.styles || state.styles || []).find((item) => item.id === styleId)
+  const parts = [
+    service ? `${service.code} · ${service.label}` : 'услуга не выбрана',
+    style ? style.label : 'стиль не выбран',
+    target !== null && target !== undefined && Number.isFinite(Number(target)) ? `цель ${fmtSec(target)} с` : 'цель не задана',
+  ]
+  return parts.join(' · ')
+}
+
+function updateSettingsBrief() {
+  const node = document.getElementById('settings-meta')
+  if (!node || !state.project) return
+  const target = document.getElementById('target-select') ? targetFromControls() : state.targetDraft
+  node.textContent = settingsBrief(state.project, target)
+}
+
+function updateTimeline() {
+  const track = document.getElementById('timeline-track')
+  const meta = document.getElementById('timeline-meta')
+  if (!track || !meta || !state.project) return
+  const shots = state.project.shots || []
+  const total = shots.reduce((sum, shot) => { const d = Number(shot.duration); return sum + (Number.isFinite(d) && d > 0 ? d : 0) }, 0)
+  const target = document.getElementById('target-select') ? targetFromControls() : state.targetDraft
+  const diff = target !== null && target !== undefined && Number.isFinite(Number(target)) ? Math.round((total - Number(target)) * 100) / 100 : null
+  const targetText = diff === null ? '' : Math.abs(diff) < 0.05 ? ' · цель совпадает' : ` · цель ${fmtSec(target)} с (${diff > 0 ? '+' : ''}${fmtSec(diff)} с)`
+  meta.textContent = shots.length ? `${shots.length} кадр(ов) · ${fmtSec(total)} с${targetText}` : 'кадров пока нет'
+  if (!shots.length) {
+    track.replaceChildren(h('div', { class: 'timeline-empty', text: 'Добавь кадры — здесь появится лента сцен с длительностями и статусами.' }))
+    return
+  }
+  track.replaceChildren(...shots.map((shot) => {
+    const duration = Math.max(0.1, Number(shot.duration) || 0)
+    const label = `#${shot.id} ${shot.title || 'без названия'} · ${fmtSec(duration)} с · ${shot.status || 'без статуса'}`
+    return h('button', {
+      type: 'button', class: `timeline-seg tone-${statusTone(shot.status)}`, style: `flex-grow:${duration}`,
+      'data-shot-id': String(shot.id), title: label,
+      'aria-label': `Кадр ${label}; перейти к кадру`, onclick: () => focusShot(shot.id),
+    },
+      h('span', { class: 'timeline-id', text: `#${shot.id}` }),
+      h('span', { class: 'timeline-title', text: shot.title || '' }),
+    )
+  }))
+}
+
+async function openTask(rel, name) {
+  try {
+    const data = await api('/api/task?rel=' + encodeURIComponent(rel) + '&name=' + encodeURIComponent(name))
+    showPlanModal({
+      title: `Задание: ${data.title || name}`,
+      subtitle: `${state.project?.project || rel} · файл: задания/${name}`,
+      planText: data.text,
+      planFile: `задания/${name}`,
+    })
+  } catch (error) {
+    state.projectMessage = h('div', { class: 'notice fail error-box', text: error.message })
+    renderProject()
+  }
+}
+
+function tasksCard(project) {
+  const tasks = Array.isArray(project.tasks) ? project.tasks : []
+  if (!tasks.length) return null
+  const shown = tasks.slice(0, 5)
+  return h('div', { class: 'card tasks-card', id: 'project-tasks' },
+    h('div', { class: 'section-row' },
+      h('span', { class: 'field-title', text: 'Задания и заявки' }),
+      h('span', { class: 'muted small', text: `${tasks.length} · открыть содержимое` }),
+    ),
+    h('div', { class: 'task-list' }, shown.map((task) => h('div', { class: 'task-row' },
+      h('div', { class: 'task-row-main' },
+        h('span', { class: 'task-kind', text: task.title }),
+        h('span', { class: 'muted small task-file', text: `${fmtTime(task.at)} · ${task.name.replace(/^\d{4}-\d{2}-\d{2}-\d{6}\s+—\s+/, '')}` }),
+      ),
+      h('button', {
+        class: 'btn small ghost', type: 'button', text: 'Открыть',
+        'aria-label': `Открыть файл «${task.name}»`, onclick: () => openTask(project.rel, task.name),
+      }),
+    ))),
+    tasks.length > shown.length ? h('div', { class: 'muted small', text: `Показаны последние ${shown.length}; все файлы — в папке задания.` }) : null,
+  )
+}
+
+async function moveProjectHistory(direction) {
+  if (!state.project) return
+  if (state.dirty) {
+    state.projectMessage = h('div', { class: 'notice warn', text: 'Сначала сохрани или сбрось несохранённые правки: откат возвращает сохранённую версию.' })
+    renderProject()
+    return
+  }
+  const label = direction === 'undo' ? 'Откат' : 'Повтор'
+  try {
+    const result = await api(`/api/project/${direction}?rel=` + encodeURIComponent(state.project.rel), {
+      method: 'POST', headers: { 'X-Studio-Actor': 'owner'},
+      body: JSON.stringify({ expectedRevision: state.project.revision }),
+    })
+    const fresh = await api('/api/project?rel=' + encodeURIComponent(state.project.rel))
+    applyProjectData(fresh)
+    state.dirty = false
+    state.saveLabel = 'Сохранено'
+    state.projectMessage = h('div', { class: 'notice ok', text: `${label}: ${result.text}. Ревизия ${result.revision}.` })
+    renderProject()
+  } catch (error) {
+    state.projectMessage = h('div', { class: 'notice warn error-box', text: `${label} не выполнен: ${error.message}` })
+    renderProject()
+  }
+}
+
+function moveShot(index, delta) {
+  const shots = state.project?.shots
+  if (!shots) return
+  const target = index + delta
+  if (target < 0 || target >= shots.length) return
+  syncDrafts()
+  const [shot] = shots.splice(index, 1)
+  shots.splice(target, 0, shot)
+  state.dirty = true
+  state.saveLabel = 'Сохранить'
+  renderProject()
 }
 
 function pipelineNodes(project) {
@@ -305,8 +438,21 @@ function renderProject() {
     class: 'btn ghost', type: 'button', text: '← Все проекты',
     onclick: async () => { if (await confirmLeave()) { state.dirty = false; goHome() } },
   })
+  const historyButtons = h('div', { class: 'history-buttons', role: 'group', 'aria-label': 'История правок' },
+    h('button', {
+      class: 'btn ghost small icon-btn', type: 'button', id: 'undo-project', text: '↶',
+      title: 'Отменить последнюю сохранённую правку (Ctrl+Z)', 'aria-label': 'Отменить последнюю правку',
+      onclick: () => moveProjectHistory('undo'),
+    }),
+    h('button', {
+      class: 'btn ghost small icon-btn', type: 'button', id: 'redo-project', text: '↷',
+      title: 'Повторить отменённую правку (Ctrl+Shift+Z)', 'aria-label': 'Повторить отменённую правку',
+      onclick: () => moveProjectHistory('redo'),
+    }),
+  )
   const actions = [
     h('span', { class: 'dirty-note', id: 'dirty-note' }),
+    historyButtons,
     h('button', {
       class: 'btn ghost small', type: 'button', id: 'refresh-project', text: 'Обновить',
       title: 'Перечитать файл с диска (если правил агент или другое окно)',
@@ -349,16 +495,17 @@ function renderProject() {
     shotTypes: state.shotTypes || [],
     shotTypeGroups: state.shotTypeGroups || [],
     onSave: onSaveFromCard,
-    onChange: () => { markDirty(); updateSummary(); updatePipelineCard() },
+    onChange: () => { markDirty(); updateSummary(); updatePipelineCard(); updateTimeline(); updateSettingsBrief() },
     onPhotosChange: onAttachmentChange,
     onFilesChange: onAttachmentChange,
   }
   const statusValues = [...new Set(project.shots.map((shot) => shot.status || 'без статуса'))]
   if (state.shotStatus !== 'all' && !statusValues.includes(state.shotStatus)) state.shotStatus = 'all'
-  const shotList = h('div', { class: 'list', id: 'shot-list' })
+  const shotList = h('div', { class: `list shot-list ${state.shotCompact ? 'shot-list--compact' : ''}`, id: 'shot-list' })
   const renderShotList = () => {
     const query = normText(state.shotQuery || '').trim()
     const status = state.shotStatus || 'all'
+    const filtered = Boolean(query) || status !== 'all'
     const shown = project.shots
       .map((shot, index) => ({ shot, index }))
       .filter(({ shot }) => {
@@ -366,8 +513,15 @@ function renderProject() {
         if (!query) return true
         return normText(`${shot.id} ${shot.title || ''} ${shot.idea ?? shot.prompt ?? ''} ${shot.shotType || ''}`).includes(query)
       })
+    const showMove = !filtered && project.shots.length > 1
     shotList.replaceChildren(...(shown.length
-      ? shown.map(({ shot, index }) => renderShotCard(shot, index, { ...cardOptions, onDelete: () => deleteShot(index) }))
+      ? shown.map(({ shot, index }) => renderShotCard(shot, index, {
+        ...cardOptions,
+        onDelete: () => deleteShot(index),
+        showMove,
+        onMoveUp: !filtered && index > 0 ? () => moveShot(index, -1) : null,
+        onMoveDown: !filtered && index < project.shots.length - 1 ? () => moveShot(index, 1) : null,
+      }))
       : [h('div', { class: 'empty', text: totalEmpty(project.shots.length) })]))
     const count = document.getElementById('shot-count')
     if (count) count.textContent = `показано ${shown.length} из ${project.shots.length}`
@@ -386,6 +540,13 @@ function renderProject() {
     h('option', { value: 'all', selected: state.shotStatus === 'all', text: 'все статусы' }),
     ...statusValues.map((value) => h('option', { value, selected: state.shotStatus === value, text: value }))),
     h('span', { class: 'muted small', id: 'shot-count' }),
+    h('button', {
+      type: 'button', class: 'btn small ghost', id: 'shot-density',
+      'aria-pressed': state.shotCompact ? 'true' : 'false',
+      text: state.shotCompact ? 'Подробно' : 'Компактно',
+      title: 'Компактный вид: скрыть промпты, фото и служебные поля карточек',
+      onclick: () => { state.shotCompact = !state.shotCompact; renderProject() },
+    }),
   )
 
   document.getElementById('app').replaceChildren(h('div', { class: 'stack' },
@@ -409,20 +570,42 @@ function renderProject() {
     ),
     h('div', { class: 'card summary-card' },
       h('div', { class: 'chips', id: 'project-summary' }),
-      servicePanel(),
-      stylePanel(),
-      targetPanel({ onFit: applyFit, onChange: markDirty }),
-      h('div', { class: 'progress hidden', id: 'target-progress' }, h('div', { class: 'progress-fill', id: 'target-fill' })),
-      h('div', { class: 'muted small', id: 'target-note' }),
+      h('details', {
+        class: 'settings-drawer', id: 'project-settings',
+        open: state.settingsOpen ? 'open' : undefined,
+        ontoggle: (event) => { state.settingsOpen = event.target.open },
+      },
+        h('summary', { class: 'settings-toggle' },
+          h('span', { class: 'settings-toggle-title', text: 'Настройки проекта' }),
+          h('span', { class: 'settings-meta', id: 'settings-meta', text: settingsBrief(project, state.targetDraft) }),
+          h('span', { class: 'settings-chevron', 'aria-hidden': 'true', text: '▾' }),
+        ),
+        h('div', { class: 'settings-body' },
+          h('div', { class: 'settings-grid' }, servicePanel(), stylePanel()),
+          targetPanel({ onFit: applyFit, onChange: () => { markDirty(); updateSettingsBrief(); updateTimeline() } }),
+          h('div', { class: 'progress hidden', id: 'target-progress' }, h('div', { class: 'progress-fill', id: 'target-fill' })),
+          h('div', { class: 'muted small', id: 'target-note' }),
+        ),
+      ),
+      h('div', { class: 'timeline-block' },
+        h('div', { class: 'timeline-head' },
+          h('span', { class: 'field-title', text: 'Лента кадров' }),
+          h('span', { class: 'muted small timeline-meta', id: 'timeline-meta' }),
+        ),
+        h('div', { class: 'timeline-track', id: 'timeline-track', role: 'group', 'aria-label': 'Лента кадров проекта' }),
+      ),
     ),
     messageBox,
     h('div', { class: 'card pipeline-card', id: 'pipeline-card' }, ...pipelineNodes(project)),
+    tasksCard(project),
     filterBar,
     shotList,
     h('button', { class: 'btn add-shot', type: 'button', text: '+ Добавить кадр', onclick: addShot }),
   ))
   renderShotList()
   updateSummary()
+  updateTimeline()
+  updateSettingsBrief()
   if (state.dirty) document.getElementById('dirty-note').textContent = 'есть несохранённые правки'
   updateRemoteBanner()
 }
@@ -650,3 +833,17 @@ function showAgentTaskModal() {
     },
   })
 }
+
+window.addEventListener('keydown', (event) => {
+  const target = event.target
+  const tag = target?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
+  if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return
+  if (state.view !== 'project' || !state.project || document.querySelector('.modal-overlay')) return
+  const key = String(event.key || '').toLowerCase()
+  const undo = key === 'z' && !event.shiftKey
+  const redo = (key === 'z' && event.shiftKey) || key === 'y'
+  if (!undo && !redo) return
+  event.preventDefault()
+  moveProjectHistory(undo ? 'undo' : 'redo')
+})

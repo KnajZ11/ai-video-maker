@@ -196,7 +196,7 @@ function promptSection(title, text, emptyText) {
   )
 }
 
-export function renderShotCard(shot, index, { onChange, onDelete, onPhotosChange, onFilesChange, projectRel, showExtra = false, shotTypes = [], shotTypeGroups = [], onSave }) {
+export function renderShotCard(shot, index, { onChange, onDelete, onMoveUp = null, onMoveDown = null, showMove = false, onPhotosChange, onFilesChange, projectRel, showExtra = false, shotTypes = [], shotTypeGroups = [], onSave }) {
   const titleInput = h('input', {
     type: 'text', value: shot.title || '', placeholder: 'Название кадра', 'aria-label': 'Название кадра',
     oninput: (event) => { shot.title = event.target.value; onChange() },
@@ -296,6 +296,16 @@ export function renderShotCard(shot, index, { onChange, onDelete, onPhotosChange
       h('div', { class: 'shot-nums' },
         durationInput,
         status,
+        showMove ? h('div', { class: 'shot-move', role: 'group', 'aria-label': 'Порядок кадра' },
+          h('button', {
+            class: 'btn small ghost move-btn', type: 'button', text: '↑', title: 'Переместить кадр выше',
+            'aria-label': 'Переместить кадр выше', disabled: !onMoveUp, onclick: onMoveUp,
+          }),
+          h('button', {
+            class: 'btn small ghost move-btn', type: 'button', text: '↓', title: 'Переместить кадр ниже',
+            'aria-label': 'Переместить кадр ниже', disabled: !onMoveDown, onclick: onMoveDown,
+          }),
+        ) : null,
         h('button', { class: 'btn danger', type: 'button', text: 'Удалить', onclick: onDelete }),
       ),
     ),

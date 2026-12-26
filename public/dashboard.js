@@ -130,7 +130,7 @@ function renderProjects() {
   document.getElementById('app').replaceChildren(h('div', { class: 'stack' },
     header,
     state.orderFormOpen ? orderForm() : null,
-    h('h2', { text: 'Проекты' }), projectList,
-    h('h2', { text: 'Заказы' }), orderList,
+    h('h2', { text: `Проекты · ${data.projects.length}` }), projectList,
+    h('h2', { text: `Заказы · ${data.orders.length}` }), orderList,
   ))
 }
