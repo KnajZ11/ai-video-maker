@@ -79,7 +79,7 @@ export function openIdeaHelp({ shot, shotType, projectRel, onApply, onSave }) {
   }
   const onKey = (event) => { if (event.key === 'Escape') close() }
 
-  const errorBox = h('div', { class: 'small' })
+  const errorBox = h('div', { class: 'small', role: 'alert' })
   const gapsBox = h('div', { class: 'idea-gaps' })
   const resultBox = h('pre', { class: 'idea-result' })
   const compose = () => composeIdea({ ...values, shotType })

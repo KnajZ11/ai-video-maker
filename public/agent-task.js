@@ -3,13 +3,13 @@
 import { h, api } from './lib.js'
 
 export function openAgentTaskModal({ project, onSave, onCreated }) {
-  const overlay = h('div', { class: 'modal-overlay', role: 'dialog', 'aria-modal': 'true' })
+  const overlay = h('div', { class: 'modal-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Задание агенту' })
   const close = () => {
     document.removeEventListener('keydown', onKey)
     overlay.remove()
   }
   const onKey = (event) => { if (event.key === 'Escape') close() }
-  const errorBox = h('div', { class: 'small' })
+  const errorBox = h('div', { class: 'small', role: 'alert' })
   const buttons = []
 
   const choose = async (type) => {

@@ -46,6 +46,6 @@ export async function openActivityModal(rel, title = '') {
       h('div', { class: 'activity-text', text: event.summary || '—' }),
     )))
   } catch (error) {
-    list.replaceChildren(h('div', { class: 'notice fail', text: error.message }))
+    list.replaceChildren(h('div', { class: 'notice fail', role: 'alert', text: error.message }))
   }
 }

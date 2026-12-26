@@ -301,7 +301,7 @@ function renderProject() {
     }),
   ].filter(Boolean)
   const agentTask = project.agentTask && typeof project.agentTask === 'object' ? project.agentTask : null
-  const messageBox = h('div', { id: 'project-message' })
+  const messageBox = h('div', { id: 'project-message', role: 'status', 'aria-live': 'polite' })
   if (state.projectMessage) messageBox.replaceChildren(state.projectMessage)
   const onAttachmentChange = (message) => {
     syncDrafts()

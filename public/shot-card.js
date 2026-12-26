@@ -18,7 +18,7 @@ function comboField(label, options, rawValue, placeholder, onChange) {
   const current = rawValue ?? ''
   const isCustom = current !== '' && !options.includes(current)
   const customInput = h('input', {
-    type: 'text', class: 'combo-custom', value: isCustom ? current : '', placeholder,
+    type: 'text', class: 'combo-custom', value: isCustom ? current : '', placeholder, 'aria-label': label,
     oninput: (event) => onChange(event.target.value),
   })
   const customWrap = h('div', { class: `combo-custom-wrap ${isCustom ? '' : 'hidden'}` }, customInput)
@@ -90,7 +90,7 @@ function photoBlock(shot, projectRel, onPhotosChange, onFilesChange) {
     }))
 
   const photoInput = h('input', {
-    type: 'file', class: 'photo-input hidden', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true,
+    type: 'file', class: 'photo-input hidden', 'aria-label': 'Добавить фото к кадру', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true,
     onchange: async (event) => {
       const files = [...event.target.files]
       if (!files.length) return
@@ -116,7 +116,7 @@ function photoBlock(shot, projectRel, onPhotosChange, onFilesChange) {
   })
 
   const fileInput = h('input', {
-    type: 'file', class: 'photo-input hidden', accept: FILE_ACCEPT, multiple: true,
+    type: 'file', class: 'photo-input hidden', 'aria-label': 'Добавить файл к кадру', accept: FILE_ACCEPT, multiple: true,
     onchange: async (event) => {
       const files = [...event.target.files]
       if (!files.length) return
@@ -198,19 +198,20 @@ function promptSection(title, text, emptyText) {
 
 export function renderShotCard(shot, index, { onChange, onDelete, onPhotosChange, onFilesChange, projectRel, showExtra = false, shotTypes = [], shotTypeGroups = [], onSave }) {
   const titleInput = h('input', {
-    type: 'text', value: shot.title || '', placeholder: 'Название кадра',
+    type: 'text', value: shot.title || '', placeholder: 'Название кадра', 'aria-label': 'Название кадра',
     oninput: (event) => { shot.title = event.target.value; onChange() },
   })
   const durationInput = h('input', {
     type: 'number', min: '0.1', step: '0.1', value: shot.duration ?? '', title: 'Длительность, с',
+    'aria-label': 'Длительность кадра, секунды',
     oninput: (event) => { shot.duration = event.target.value === '' ? null : Number(event.target.value); onChange() },
   })
-  const status = h('select', { title: 'Статус кадра', onchange: (event) => { shot.status = event.target.value; onChange() } },
+  const status = h('select', { title: 'Статус кадра', 'aria-label': 'Статус кадра', onchange: (event) => { shot.status = event.target.value; onChange() } },
     withCurrent(STATUSES, shot.status || 'идея').map((name) =>
       h('option', { value: name, selected: name === (shot.status || 'идея'), text: name })))
   const ideaText = shot.idea !== undefined ? shot.idea : (shot.prompt || '')
   const ideaArea = h('textarea', {
-    class: 'idea-input',
+    class: 'idea-input', 'aria-label': 'Как я представляю кадр',
     placeholder: 'Своими словами: что в кадре, кто что делает, что происходит. Промпт для генерации соберу я.',
     oninput: (event) => { shot.idea = event.target.value; onChange() },
   }, ideaText)

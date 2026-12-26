@@ -78,7 +78,7 @@ function projectCard(item) {
 function orderForm() {
   const idInput = h('input', { type: 'text', id: 'order-id', value: suggestedOrderId(), placeholder: '2026-12-20-01' })
   const titleInput = h('input', { type: 'text', id: 'order-title', placeholder: 'Кратко: клиент и суть ролика' })
-  const errorBox = h('div', { class: 'small' })
+  const errorBox = h('div', { class: 'small', role: 'alert' })
   const submit = h('button', { class: 'btn primary', type: 'submit', text: 'Создать заказ' })
   return h('form', {
     class: 'card stack',

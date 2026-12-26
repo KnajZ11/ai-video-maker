@@ -9,7 +9,7 @@ export function openDraftModal({ project, onSave, onCreated }) {
     overlay.remove()
   }
   const onKey = (event) => { if (event.key === 'Escape') close() }
-  const errorBox = h('div', { class: 'small' })
+  const errorBox = h('div', { class: 'small', role: 'alert' })
   const note = h('textarea', {
     id: 'draft-note', rows: 4, maxlength: '1500',
     placeholder: 'Что придумать: например, «вторая серия про кота, юмор, по лору; кот на рации — придумать гэг»',

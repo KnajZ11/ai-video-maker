@@ -29,7 +29,7 @@ function renderQa() {
           h('span', { class: 'muted small', text: 'Техпроверка: кадр, fps, кодеки, цвет, faststart, длительность, громкость и пик, контактный лист.' }),
         ))
     : h('div', { class: 'notice warn', text: 'В папке «ИИ -контент» не найдено mp4/mov/mkv/webm. Экспортируй ролик в папку экспорт и обнови страницу.' })
-  const resultBox = h('div', { id: 'qa-result' })
+  const resultBox = h('div', { id: 'qa-result', role: 'status', 'aria-live': 'polite' })
   document.getElementById('app').replaceChildren(h('div', { class: 'stack' },
     h('div', {},
       h('h1', { text: 'Приёмка файла' }),
