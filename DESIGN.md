@@ -118,10 +118,13 @@
   ролик из `экспорт\` сохраняется как пример (`материалы\примеры-видео\examples.json`), на
   главной — блок «Примеры видео» с кнопкой «Заказ по примеру»; новый заказ получает услугу,
   стиль, цель и кадры в статусе «идея» без чужих фото/файлов.
-- **Версия приложения**: подпись «версия 1.0.0» в боковой панели под «локально · 127.0.0.1»
-  (заполняется из `GET /api/health`, без хардкода в HTML), `GET /api/health` отдаёт
-  `name/version/updated`; `pult-edit.mjs --version`; источник — `lib/version.mjs`, история —
-  `CHANGELOG.md`; кэш PWA — `avm-shell-<версия>`. При обновлении версия поднимается по semver.
+- **Версия и «О приложении»**: внизу боковой панели — кнопка «О приложении · v<версия>»
+  (заполняется из `GET /api/health`, без хардкода в HTML) и строка «Разработчик: A. Radivilko ·
+  @wild_cat_works»; окно «О приложении» — название, версия и дата обновления, две плитки-ссылки
+  Instagram (`@andreiradivilko`, `@wild_cat_works`; новая вкладка, `noopener noreferrer`).
+  `GET /api/health` отдаёт `name/version/updated`; `pult-edit.mjs --version`; источник —
+  `lib/version.mjs`, история — `CHANGELOG.md`; кэш PWA — `avm-shell-<версия>`. При обновлении
+  версия поднимается по semver.
 - **Рефакторинг**: `server.mjs` (~67 строк) разнесён на `lib/http.mjs`, `lib/static.mjs`,
   `lib/app-window.mjs`, `lib/api-features.mjs`, `lib/api.mjs`; `public/projects.js` (~280 строк) —
   на `project-session.js`, `project-view.js`, `project-actions.js` и панели `assets-panel.js`,

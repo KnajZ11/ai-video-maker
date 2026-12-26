@@ -6,9 +6,10 @@
 
 ## Версия
 
-Текущая версия: **1.0.0** (2026-12-26). Источник — `lib/version.mjs` (`APP_NAME`, `APP_VERSION`,
-`APP_UPDATED`), список изменений — `CHANGELOG.md`. Версия видна в боковой панели приложения
-(подпись берётся из `GET /api/health`), в `GET /api/health` (`name`, `version`, `updated`) и в
+Текущая версия: **1.1.0** (2026-12-26). Источник — `lib/version.mjs` (`APP_NAME`, `APP_VERSION`,
+`APP_UPDATED`), список изменений — `CHANGELOG.md`. Версия видна на кнопке **«О приложении · v1.1.0»**
+в боковой панели (окно «О приложении» показывает версию, дату и ссылки; подпись берётся из
+`GET /api/health`), в `GET /api/health` (`name`, `version`, `updated`) и в
 `node pult-edit.mjs --version` (`--json` — машинный вывод).
 
 Правило обновлений: каждое изменение студии поднимает версию по semver — **patch** для
@@ -220,6 +221,13 @@
     `endsOn`) в статусе «идея», чужие фото и файлы не копируются — это экономит генерации и
     токены. API: `POST /api/examples?rel=<проект>`, `GET /api/examples`,
     `POST /api/examples/use` с `{ id, orderId, title }` (`lib/examples.mjs`).
+15. **О приложении.** Внизу боковой панели — кнопка **«О приложении · v<версия>»** (версия
+    подставляется из `GET /api/health`, не хардкодится) и строка «Разработчик: A. Radivilko ·
+    @wild_cat_works». Кнопка открывает окно **«О приложении»**: название, версия и дата
+    обновления, две плитки-ссылки на Instagram — `@andreiradivilko` (автор) и `@wild_cat_works`
+    (студия); открываются в новой вкладке браузера (`rel="noopener noreferrer"`). Окно закрывается
+    по Esc, клику мимо и кнопке «Понятно», фокус возвращается на кнопку. Модуль `public/about.js`;
+    на узком экране кнопка остаётся в верхней строке, строка разработчика скрыта.
 
 Оформление: тёмная боковая панель, светлые карточки, собственные модальные подтверждения; логотип
 без сине-фиолетового градиента; прогресс без сине-фиолетового градиента; на узком экране панель
@@ -262,10 +270,10 @@
 
 ```
 cd "D:\Проги\прожки\Из нета\Бизнес\Магазин V2\ИИ -контент\инструменты\studio"
-node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs test\version.test.mjs
+node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs test\version.test.mjs test\about.test.mjs
 ```
 
-70 тестов: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
+72 теста: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
 стиль (`stylePreset`), тип (`kind`), задание агенту (файл задания, промпты, фото/файлы, статус «в работе»,
 проверка `agentTask`), каталог ракурсов (`shotType`: 26 вариантов, валидация, вставка в промпты, план и
 задание), подсказки ракурса по описанию/длительности/блоку, заявка «Доработка описаний» (файл, без
@@ -291,7 +299,9 @@ faststart по атомам, оценка эталонного и бракова
 снимок готового проекта, новый заказ из примера без файлов и со статусами «идея», отказы),
 экспорт плана (`lib/export-plan.mjs`: Markdown и HTML с экранированием, секции ревью/генераций/заданий),
 версия приложения (`lib/version.mjs`, CLI `--version`/`-v`: semver, дата и синхронность `CHANGELOG.md`,
-`README.md` и `CACHE` в `sw.js`).
+`README.md` и `CACHE` в `sw.js`), окно «О приложении» (`test/about.test.mjs`: кнопка и строка
+разработчика в разметке, обе ссылки Instagram с `noopener noreferrer`, `/about.js` в статике и
+оболочке PWA, синхронность подписи «версия …» в README с `APP_VERSION`).
 
 ## Как устроен код
 
@@ -307,8 +317,10 @@ faststart по атомам, оценка эталонного и бракова
   ленты и заданий; `project-actions.js` — сохранение, промпты, задания, удаление, откат,
   добавление/удаление/перемещение кадров; `assets-panel.js`, `generations.js`, `reviews.js`,
   `export-modal.js` — новые панели и модалки; `dashboard.js` — проекты/заказы/примеры;
-  `qa.js` — приёмка с профилями. Кэш оболочки PWA — `avm-shell-<версия>` (`sw.js`), подпись
-  версии в боковой панели — `#app-version` (заполняет `app.js` из `/api/health`).
+  `qa.js` — приёмка с профилями; `about.js` — кнопка «О приложении · v<версия>», подпись из
+  `/api/health`, окно «О приложении» с плитками Instagram. Кэш оболочки PWA — `avm-shell-<версия>`
+  (`sw.js`), подпись версии в боковой панели — `#open-about` / `#app-version` (заполняет
+  `about.js` из `/api/health`).
 
 ## Ограничения MVP
 
