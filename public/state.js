@@ -15,12 +15,15 @@ export const state = {
   shotTypes: [],
   shotTypeGroups: [],
   orderFormOpen: false,
+  orderExampleId: null,
   shotCompact: false,
   settingsOpen: true,
   shotQuery: '',
   shotStatus: 'all',
   videos: [],
   qa: null,
+  qaProfiles: [],
+  qaProfileId: 'reel',
 }
 
 export function setActiveNav(view) {

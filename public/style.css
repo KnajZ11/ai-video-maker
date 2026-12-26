@@ -242,6 +242,47 @@ label.field > input, label.field > select, label.field > textarea { color: var(-
 .shot-list--compact .shot-card { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
 .shot-list--compact .shot-card .idea-input { min-height: 52px; }
 .shot-list--compact .shot-card .shot-type-row { margin-top: 2px; }
+
+/* Фактические генерации, материалы, ревью, экспорт */
+.generations-card { display: flex; flex-direction: column; gap: 8px; }
+.generation-usage { font-size: 13px; font-variant-numeric: tabular-nums; color: #334155; }
+.generation-usage.over { color: var(--fail); font-weight: 600; }
+.generation-list { display: flex; flex-direction: column; gap: 5px; }
+.generation-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfe; }
+.generation-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.generation-kind { font-weight: 600; font-size: 12.5px; }
+.generation-main .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-btn.has-open { border-color: #e3a86a; background: #fff7ed; color: #9a4a12; font-weight: 600; }
+.assets-card { display: flex; flex-direction: column; gap: 9px; }
+.asset-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.asset-tab { border: 1px solid var(--line); background: #fff; color: #475569; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.asset-tab:hover { border-color: #94a3b8; color: var(--ink); }
+.asset-tab.active { background: var(--accent-soft); border-color: #b9c8f5; color: var(--accent); font-weight: 600; }
+.asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; }
+.asset-tile { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 8px; border: 1px solid var(--line); border-radius: 11px; background: #fbfcfe; cursor: pointer; text-align: left; min-width: 0; transition: border-color .12s, background .12s; }
+.asset-tile:hover { border-color: #94a3b8; background: #fff; }
+.asset-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; background: #e8edf6; display: block; }
+.asset-glyph { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 7px; background: #e8edf6; color: #475569; font-weight: 700; font-size: 12px; letter-spacing: .04em; }
+.asset-name { font-size: 12px; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-empty { grid-column: 1 / -1; }
+.asset-preview { display: flex; justify-content: center; margin: 6px 0 12px; }
+.asset-preview-img { max-width: 100%; max-height: 56vh; border-radius: 10px; object-fit: contain; background: #0b1324; }
+.asset-preview-media { width: 100%; max-height: 56vh; border-radius: 10px; background: #0b1324; }
+.review-modal { width: min(620px, 100%); max-height: 86vh; overflow-y: auto; }
+.review-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
+.review-note { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fbfcfe; display: flex; flex-direction: column; gap: 5px; }
+.review-note.resolved { opacity: .72; background: #f7faf8; }
+.review-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-text { font-size: 13.5px; color: #334155; white-space: pre-wrap; word-break: break-word; }
+.review-actions { display: flex; gap: 6px; }
+.review-add { display: flex; flex-direction: column; gap: 2px; }
+.review-add textarea { min-height: 78px; }
+.export-modal { width: min(600px, 100%); }
+.export-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.export-example { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+.export-example h4 { margin: 0; font-size: 13.5px; }
+.export-example p { margin: 0; }
+.export-status { min-height: 24px; margin-top: 6px; }
 .target-panel {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px;
   border-radius: 12px; background: #f7f9fd; border: 1px solid #e8eef8;

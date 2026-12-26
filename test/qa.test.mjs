@@ -74,3 +74,32 @@ test('evaluateVideo: ловит брак по кадру, звуку, faststart 
   const noAudio = evaluateVideo({ streams: [probe.streams[0]], format: probe.format }, null, { faststart: true })
   assert.equal(noAudio.checks.find((c) => c.id === 'audio').status, 'fail')
 })
+
+test('evaluateVideo: профили V1–V6 — свои длительности, форматы и необязательный звук', () => {
+  const base = probeFixture({ video: { width: 1080, height: 1920 }, format: { duration: '8' } })
+  const videoOnly = { streams: [base.streams[0]], format: base.format }
+  const v1 = evaluateVideo(videoOnly, null, { faststart: true }, 'v1')
+  assert.equal(v1.profile.id, 'v1')
+  assert.equal(v1.summary.passed, true)
+  assert.equal(v1.checks.length, 10)
+  assert.equal(v1.checks.find((c) => c.id === 'duration').label, 'Длительность 5–10 с')
+  assert.equal(v1.checks.find((c) => c.id === 'audio').status, 'ok')
+  assert.equal(v1.checks.find((c) => c.id === 'loudness').status, 'ok')
+  const v1Long = evaluateVideo({ ...videoOnly, format: { duration: '12' } }, null, { faststart: true }, 'v1')
+  assert.equal(v1Long.checks.find((c) => c.id === 'duration').status, 'fail')
+
+  const v2 = evaluateVideo(videoOnly, null, { faststart: true }, 'v2')
+  assert.equal(v2.checks.find((c) => c.id === 'audio').status, 'fail')
+  assert.equal(v2.checks.find((c) => c.id === 'duration').label, 'Длительность 5–15 с')
+
+  const wide = probeFixture({ video: { width: 1920, height: 1080, avg_frame_rate: '25/1', r_frame_rate: '25/1' }, format: { duration: '20' } })
+  const v5 = evaluateVideo({ streams: [wide.streams[0]], format: wide.format }, null, { faststart: true }, 'v5')
+  assert.equal(v5.summary.passed, true)
+  assert.equal(v5.checks.find((c) => c.id === 'resolution').label, 'Кадр 1920×1080 или 1080×1920')
+  assert.equal(v5.checks.find((c) => c.id === 'fps').status, 'ok')
+  const v5Bad = evaluateVideo({ ...videoOnly, streams: [{ ...base.streams[0], width: 720, height: 1280 }] }, null, { faststart: true }, 'v5')
+  assert.equal(v5Bad.checks.find((c) => c.id === 'resolution').status, 'fail')
+
+  const ad = evaluateVideo(videoOnly, null, { faststart: true }, 'reel')
+  assert.equal(ad.checks.find((c) => c.id === 'duration').status, 'fail')
+})

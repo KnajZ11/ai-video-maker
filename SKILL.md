@@ -45,6 +45,13 @@ node pult-edit.mjs --help
   `{ "ok": false, "error": { "message", "status", "data" } }`, код выхода 1.
 - `GET /api/project` отдаёт ещё `tasks` — последние файлы из `задания\`; содержимое по
   `GET /api/task?rel=<проект>&name=<файл.md>`. Изменения — только через `PATCH`/`PUT`.
+- Новые поля `GET /api/project`: `assets` (файлы папки проекта), `reviews` (заметки ревью),
+  `generations` (журнал фактических генераций и `summary`). Агент может писать заметки ревью
+  (`POST /api/reviews?rel=<проект>` с `{ shotId, text }`, закрыть — `PATCH` с `{ id, resolved }`),
+  вести журнал генераций (`POST /api/generations?rel=<проект>` с `{ kind, shotId?, model, tokens, note }`),
+  брать план в Markdown (`GET /api/export?rel=<проект>&format=md`) и проверять видео по профилю
+  услуги (`POST /api/qa` с `{ rel, profile: "v1".."v6" | "reel" }`). Примеры готовых видео —
+  `POST /api/examples?rel=<проект>` и `POST /api/examples/use` с `{ id, orderId, title }`.
 - `409` / `data.code = "conflict"` значит, что файл уже изменили (владелец или другое окно).
   Не перезаписывай вслепую: сначала `preview`/`revision`, затем повтори правку на свежей ревизии.
 - `undo`/`redo` работают по снимкам в `история-версий` и `повтор-версий` (до 30, новая правка

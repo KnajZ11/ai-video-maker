@@ -196,7 +196,7 @@ function promptSection(title, text, emptyText) {
   )
 }
 
-export function renderShotCard(shot, index, { onChange, onDelete, onMoveUp = null, onMoveDown = null, showMove = false, onPhotosChange, onFilesChange, projectRel, showExtra = false, shotTypes = [], shotTypeGroups = [], onSave }) {
+export function renderShotCard(shot, index, { onChange, onDelete, onMoveUp = null, onMoveDown = null, showMove = false, reviewCount = 0, onReviews = null, onPhotosChange, onFilesChange, projectRel, showExtra = false, shotTypes = [], shotTypeGroups = [], onSave }) {
   const titleInput = h('input', {
     type: 'text', value: shot.title || '', placeholder: 'Название кадра', 'aria-label': 'Название кадра',
     oninput: (event) => { shot.title = event.target.value; onChange() },
@@ -294,6 +294,11 @@ export function renderShotCard(shot, index, { onChange, onDelete, onMoveUp = nul
         readyDots(shot),
       ),
       h('div', { class: 'shot-nums' },
+        onReviews ? h('button', {
+          class: `btn small ghost review-btn ${reviewCount ? 'has-open' : ''}`, type: 'button',
+          text: reviewCount ? `Ревью · ${reviewCount}` : 'Ревью', title: 'Заметки ревью по кадру',
+          'aria-label': `Ревью кадра #${shot.id}${reviewCount ? `, открытых: ${reviewCount}` : ''}`, onclick: onReviews,
+        }) : null,
         durationInput,
         status,
         showMove ? h('div', { class: 'shot-move', role: 'group', 'aria-label': 'Порядок кадра' },
