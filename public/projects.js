@@ -8,6 +8,7 @@ import { openAgentTaskModal } from './agent-task.js'
 import { openDraftModal } from './draft.js'
 import { targetFromControls, targetPanel, updateSummary } from './target.js'
 import { openActivityModal, editLine } from './activity.js'
+import { currentService, serviceDescription, serviceBudgetText } from './services.js'
 
 function goHome() {
   window.dispatchEvent(new CustomEvent('studio:go-projects'))
@@ -145,6 +146,31 @@ function styleFromControls() {
 function styleDescription(id) {
   const found = (state.styles || []).find((item) => item.id === id)
   return found ? found.description : 'Стиль не выбран — от него зависит маршрут: 3D-превиз в Blender, Syntx или 2D-графика.'
+}
+
+function servicePanel() {
+  const project = state.project
+  const current = currentService(project)
+  const select = h('select', {
+    id: 'service-select', 'aria-label': 'Услуга из прайса',
+    onchange: (event) => {
+      syncDrafts()
+      project.service = event.target.value || null
+      markDirty()
+      renderProject()
+      document.getElementById('service-select')?.focus()
+    },
+  },
+  h('option', { value: '', selected: !current, text: 'не выбрана' }),
+  ...(project.services || []).map((service) => h('option', {
+    value: service.id, selected: service.id === project.service, text: `${service.code} · ${service.label}`,
+  })))
+  return h('div', { class: 'style-panel service-panel' },
+    h('label', { class: 'field' }, 'Услуга из прайса', select),
+    h('div', { class: 'muted small style-note', id: 'service-note', text: serviceDescription(current) }),
+    current ? h('div', { class: 'muted small service-budget', id: 'service-budget', text: serviceBudgetText(project, state.targetDraft) }) : null,
+    current ? h('div', { class: 'muted small service-saving', text: `Как не тратить генерации: ${current.saving[0]}` }) : null,
+  )
 }
 
 function stylePanel() {
@@ -383,6 +409,7 @@ function renderProject() {
     ),
     h('div', { class: 'card summary-card' },
       h('div', { class: 'chips', id: 'project-summary' }),
+      servicePanel(),
       stylePanel(),
       targetPanel({ onFit: applyFit, onChange: markDirty }),
       h('div', { class: 'progress hidden', id: 'target-progress' }, h('div', { class: 'progress-fill', id: 'target-fill' })),
@@ -467,7 +494,8 @@ async function sendProjectSave({ force = false } = {}) {
   const stylePreset = styleFromControls()
   const kindSelect = document.getElementById('project-kind')
   const kind = kindSelect ? kindSelect.value : (state.project.kind || 'project')
-  const body = { shots, targetDuration, stylePreset, project: projectTitle, kind }
+  const service = state.project.service || null
+  const body = { shots, targetDuration, stylePreset, project: projectTitle, kind, service }
   if (!force && state.project.revision) body.expectedRevision = state.project.revision
   const saved = await api('/api/project?rel=' + encodeURIComponent(state.project.rel), {
     method: 'PUT', headers: { 'X-Studio-Actor': 'owner' }, body: JSON.stringify(body),
@@ -475,6 +503,7 @@ async function sendProjectSave({ force = false } = {}) {
   state.dirty = false
   state.project.project = saved.project ?? projectTitle
   state.project.kind = saved.kind ?? kind
+  state.project.service = saved.service ?? null
   state.project.targetDuration = saved.targetDuration
   state.targetDraft = saved.targetDuration
   state.styleDraft = saved.stylePreset

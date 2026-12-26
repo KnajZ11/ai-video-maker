@@ -53,6 +53,10 @@ function projectCard(item) {
   const chips = shot?.ok
     ? summaryChips(shot.summary)
     : [h('span', { class: 'chip fail', text: shot?.error || 'шот-лист не читается' })]
+  if (shot?.ok && shot.service) {
+    const service = (state.projects?.services || []).find((item) => item.id === shot.service)
+    chips.push(h('span', { class: 'chip', text: service ? `${service.code} · ${service.label}` : `услуга ${shot.service}` }))
+  }
   if (shot?.ok && shot.agentTask && typeof shot.agentTask === 'object') {
     chips.push(h('span', { class: 'chip task', text: `задание: ${shot.agentTask.title || shot.agentTask.type} · ${shot.agentTask.status || 'в работе'}` }))
   }
@@ -78,6 +82,10 @@ function projectCard(item) {
 function orderForm() {
   const idInput = h('input', { type: 'text', id: 'order-id', value: suggestedOrderId(), placeholder: '2026-12-20-01' })
   const titleInput = h('input', { type: 'text', id: 'order-title', placeholder: 'Кратко: клиент и суть ролика' })
+  const services = state.projects?.services || []
+  const serviceSelect = h('select', { id: 'order-service', 'aria-label': 'Услуга заказа' },
+    h('option', { value: '', text: 'не выбрана' }),
+    ...services.map((service) => h('option', { value: service.id, text: `${service.code} · ${service.label}` })))
   const errorBox = h('div', { class: 'small', role: 'alert' })
   const submit = h('button', { class: 'btn primary', type: 'submit', text: 'Создать заказ' })
   return h('form', {
@@ -87,7 +95,7 @@ function orderForm() {
       errorBox.replaceChildren()
       submit.disabled = true
       try {
-        const created = await api('/api/orders', { method: 'POST', body: JSON.stringify({ id: idInput.value, title: titleInput.value }) })
+        const created = await api('/api/orders', { method: 'POST', body: JSON.stringify({ id: idInput.value, title: titleInput.value, service: serviceSelect.value || null }) })
         state.orderFormOpen = false
         await openProject(created.rel)
       } catch (error) {
@@ -97,10 +105,11 @@ function orderForm() {
     },
   },
   h('h3', { text: 'Новый заказ' }),
-  h('p', { class: 'muted small', text: 'Создаст папку Заказы\\<ID> с шестью подпапками, README.md, план.md из шаблона и пустой шотлист.json.' }),
+  h('p', { class: 'muted small', text: 'Создаст папку Заказы\\<ID> с шестью подпапками, README.md, план.md из шаблона и пустой шотлист.json; услуга даст шаблон и цель по умолчанию.' }),
   h('div', { class: 'shot-grid' },
     h('label', { class: 'field' }, 'ID заказа (латиница/цифры, например 2026-12-20-01)', idInput),
     h('label', { class: 'field' }, 'Название (необязательно)', titleInput),
+    h('label', { class: 'field' }, 'Услуга из прайса (необязательно)', serviceSelect),
   ),
   h('div', { class: 'row' }, submit, h('button', { class: 'btn', type: 'button', text: 'Отмена', onclick: () => { state.orderFormOpen = false; renderProjects() } })),
   errorBox)

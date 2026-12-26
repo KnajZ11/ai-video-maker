@@ -2,8 +2,11 @@
 
 import { state } from './state.js'
 import { h, fmtSec } from './lib.js'
+import { servicePresets, refreshServiceBudget } from './services.js'
 
-export const TARGET_PRESETS = [20, 40, 60]
+function targetPresets() {
+  return servicePresets(state.project)
+}
 
 export function currentTotal() {
   if (!state.project) return { count: 0, total: 0 }
@@ -29,7 +32,8 @@ export function targetFromControls() {
 
 export function targetPanel({ onFit, onChange }) {
   const target = state.targetDraft
-  const isCustom = target !== null && !TARGET_PRESETS.includes(target)
+  const presets = targetPresets()
+  const isCustom = target !== null && !presets.includes(target)
   const customInput = h('input', {
     id: 'target-custom', type: 'number', min: '0.5', max: '600', step: '0.1',
     value: isCustom ? target : '', placeholder: 'например, 53.1',
@@ -42,7 +46,7 @@ export function targetPanel({ onFit, onChange }) {
       const custom = select.value === 'custom'
       customWrap.classList.toggle('hidden', !custom)
       if (custom) {
-        if (state.targetDraft !== null && TARGET_PRESETS.includes(state.targetDraft)) customInput.value = String(currentTotal().total || '')
+        if (state.targetDraft !== null && presets.includes(state.targetDraft)) customInput.value = String(currentTotal().total || '')
         else if (customInput.value === '' && state.targetDraft !== null) customInput.value = String(state.targetDraft)
         customInput.focus()
       }
@@ -52,7 +56,7 @@ export function targetPanel({ onFit, onChange }) {
     },
   },
   h('option', { value: '', selected: target === null, text: 'не задана' }),
-  ...TARGET_PRESETS.map((value) => h('option', { value: String(value), selected: target === value, text: `${value} с` })),
+  ...presets.map((value) => h('option', { value: String(value), selected: target === value, text: `${value} с` })),
   h('option', { value: 'custom', selected: isCustom, text: 'своя…' }))
 
   const mode = h('select', { id: 'fit-mode' }, [
@@ -83,6 +87,7 @@ export function updateSummary() {
     chips.push(h('span', { class: `chip ${match ? 'ok' : 'warn'}`, text: match ? `цель ${fmtSec(target)} с · совпадает` : `цель ${fmtSec(target)} с · ${diff > 0 ? '+' : ''}${fmtSec(diff)} с` }))
   }
   node.replaceChildren(...chips)
+  refreshServiceBudget()
 
   const bar = document.getElementById('target-progress')
   const fill = document.getElementById('target-fill')

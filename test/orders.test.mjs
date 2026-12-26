@@ -92,3 +92,26 @@ test('listProjects: видит проект с шотлистом и пропу�
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('createOrder: услуга из прайса задаёт шаблон и цель по умолчанию', () => {
+  const root = makeRoot()
+  try {
+    const created = createOrder(root, { id: 'v2-order', title: 'Клип', service: 'V2' })
+    assert.equal(created.service, 'v2')
+    assert.equal(created.targetDuration, 10)
+    const orderFile = join(root, 'Заказы', 'v2-order', 'шотлист.json')
+    const data = JSON.parse(readFileSync(orderFile, 'utf8'))
+    assert.equal(data.service, 'v2')
+    assert.equal(data.targetDuration, 10)
+    assert.match(readFileSync(join(root, 'Заказы', 'v2-order', 'README.md'), 'utf8'), /Услуга: V2 · Короткий ИИ-клип/)
+    assert.equal(listProjects(root).orders[0].shotlist.service, 'v2')
+
+    assert.throws(() => createOrder(root, { id: 'bad-service', service: 'v9' }), /услуга/)
+    const plain = createOrder(root, { id: 'plain-order' })
+    assert.equal(plain.service, null)
+    assert.equal(plain.targetDuration, null)
+    assert.equal('service' in JSON.parse(readFileSync(join(root, 'Заказы', 'plain-order', 'шотлист.json'), 'utf8')), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs, readinessSummary, runCli } from '../lib/pult-cli.mjs'
+import { publicServices } from '../lib/services.mjs'
 
 function jsonResponse(status, payload) {
   return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(payload) }
@@ -60,6 +61,13 @@ test('pult-cli: preview считает готовность конвейера �
   assert.equal(await runCli(['preview', 'Заказы/1', '--json'], machine.io), 0)
   assert.deepEqual(JSON.parse(machine.stdout[0]), PROJECT)
   assert.equal(readinessSummary({ shots: [] }).next, 'добавь первый кадр')
+
+  const serviced = { ...PROJECT, service: 'v2', services: publicServices() }
+  const withService = collect({ fetchImpl: async () => jsonResponse(200, serviced) })
+  assert.equal(await runCli(['preview', 'Заказы/1'], withService.io), 0)
+  assert.match(withService.stdout[0], /Услуга: V2 · Короткий ИИ-клип для соцсетей/)
+  assert.match(withService.stdout[0], /Бюджет генераций: до 1 мастер-кадра \+ до 1 ИИ-видео; если все кадры через ИИ — 2\+2 \(сверх бюджета/)
+  assert.match(withService.stdout[0], /Кадров: 2 · 12 с · цель 30 с · 5–15 с/)
 })
 
 test('pult-cli: patch сам берёт ревизию, отправляет PATCH и сохраняет человеческий вывод', async () => {

@@ -28,7 +28,13 @@ export function openAgentTaskModal({ project, onSave, onCreated }) {
     }
   }
 
+  const service = (project.services || []).find((item) => item.id === project.service) || null
   const options = [
+    ...(service ? [{
+      type: 'service',
+      title: `По услуге: ${service.code} · ${service.label}`,
+      text: `Работать по рецепту услуги: локальный слой сначала, ИИ — только на утверждённые сцены в пределах бюджета (${service.durationsText}; ${service.format}).`,
+    }] : []),
     { type: 'blender3d', title: '3D в Blender', text: 'Собрать сцену и болванку в Blender: камеры, движение, тайминг и playblast по кадрам шот-листа.' },
     { type: 'master-frames', title: 'Мастер-кадры', text: 'Сделать мастер-кадры 9:16 по промптам мастер-кадра (promptFrame) и фото-референсам.' },
   ]
@@ -46,7 +52,7 @@ export function openAgentTaskModal({ project, onSave, onCreated }) {
     h('div', { class: 'modal-head' },
       h('div', {},
         h('h3', { text: 'Задание агенту' }),
-        h('p', { class: 'muted small', text: `${project.project || project.rel} · кадров: ${project.shots.length}` }),
+        h('p', { class: 'muted small', text: `${project.project || project.rel} · кадров: ${project.shots.length}${service ? ` · ${service.code} · ${service.label}` : ''}` }),
       ),
       h('button', { class: 'btn ghost', type: 'button', text: 'Закрыть', onclick: close }),
     ),

@@ -20,6 +20,7 @@ import { fileRevision } from './lib/revision.mjs'
 import { appendActivity, diffSnapshots, normalizeActor, readActivity, summarizeDiff } from './lib/activity.mjs'
 import { applyProjectPatch, assertRevision, openProjectFolder, revisionPayload } from './lib/agent-edit.mjs'
 import { undoProject, redoProject } from './lib/undo.mjs'
+import { getService, publicServices } from './lib/services.mjs'
 
 const HOST = '127.0.0.1'
 const PORT = Number(process.env.PORT) || 4318
@@ -47,6 +48,7 @@ const STATIC_FILES = {
   '/idea-help.js': ['idea-help.js', 'text/javascript; charset=utf-8'],
   '/fit.js': ['fit.js', 'text/javascript; charset=utf-8'],
   '/target.js': ['target.js', 'text/javascript; charset=utf-8'],
+  '/services.js': ['services.js', 'text/javascript; charset=utf-8'],
   '/draft.js': ['draft.js', 'text/javascript; charset=utf-8'],
   '/qa.js': ['qa.js', 'text/javascript; charset=utf-8'],
   '/command.js': ['command.js', 'text/javascript; charset=utf-8'],
@@ -149,6 +151,8 @@ function projectPayload(rel) {
     targetDuration: Number.isFinite(data.targetDuration) ? data.targetDuration : null,
     stylePreset: inferStylePreset(data),
     kind: data.kind === 'order' || data.kind === 'project' ? data.kind : (rel.startsWith('Заказы/') ? 'order' : 'project'),
+    service: getService(data.service)?.id || null,
+    services: publicServices(),
     agentTask: data.agentTask && typeof data.agentTask === 'object' ? data.agentTask : null,
     styles: publicStyles(),
     shotTypes: publicShotTypes(),
@@ -179,7 +183,7 @@ function logProjectEdit(abs, fileName, beforeData, saved, actor, action) {
 async function handleApi(req, res, url) {
   const route = `${req.method} ${url.pathname}`
   if (route === 'GET /api/health') return sendJson(res, 200, { ok: true, folder: 'ИИ -контент' })
-  if (route === 'GET /api/projects') return sendJson(res, 200, listProjects(ROOT))
+  if (route === 'GET /api/projects') return sendJson(res, 200, { ...listProjects(ROOT), services: publicServices() })
   if (route === 'GET /api/videos') return sendJson(res, 200, { videos: listVideoFiles(ROOT) })
   if (route === 'GET /api/project') {
     const rel = url.searchParams.get('rel') || ''
@@ -203,7 +207,7 @@ async function handleApi(req, res, url) {
     assertRevision(abs, fileName, body?.expectedRevision)
     const beforeData = readShotlist(abs).data
     const payload = { shots: body?.shots }
-    for (const key of ['targetDuration', 'stylePreset', 'project', 'kind']) {
+    for (const key of ['targetDuration', 'stylePreset', 'project', 'kind', 'service']) {
       if (body && Object.prototype.hasOwnProperty.call(body, key)) payload[key] = body[key]
     }
     const saved = saveShotlist(abs, fileName, payload)

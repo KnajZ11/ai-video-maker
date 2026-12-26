@@ -179,6 +179,10 @@ label.field > input, label.field > select, label.field > textarea { color: var(-
 }
 .style-panel .field { max-width: 420px; }
 .style-note { line-height: 1.45; }
+.service-panel .field { max-width: 520px; }
+.service-budget { line-height: 1.45; }
+.service-budget.over { color: var(--fail); }
+.service-saving { line-height: 1.45; color: var(--muted); }
 .summary-card { display: flex; flex-direction: column; gap: 12px; }
 .target-panel {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px;

@@ -105,3 +105,35 @@ test('saveShotlist: проверяет agentTask и умеет его очища
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('createAgentTask: «По услуге» пишет услугу, бюджет и экономию', () => {
+  const { root, dir } = makeProject()
+  try {
+    const file = join(dir, 'шотлист.json')
+    const data = JSON.parse(readFileSync(file, 'utf8'))
+    data.service = 'v2'
+    writeFileSync(file, JSON.stringify(data, null, 2), 'utf8')
+
+    const result = createAgentTask(root, 'Проект', { type: 'service' })
+    assert.equal(result.ok, true)
+    assert.equal(result.agentTask.type, 'service')
+    assert.match(result.file, /По услуге/)
+    const text = readFileSync(join(dir, result.file), 'utf8')
+    assert.match(text, /# Задание агенту — По услуге/)
+    assert.match(text, /\*\*Услуга:\*\* V2 · Короткий ИИ-клип для соцсетей/)
+    assert.match(text, /\*\*Бюджет генераций:\*\* до 1 мастер-кадра \+ до 1 ИИ-видео/)
+    assert.match(text, /## Бюджет генераций и экономия/)
+    assert.match(text, /Максимум 1 мастер-кадр \+ 1 ИИ-видео/)
+    assert.match(text, /Сначала локальный слой/)
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).agentTask.type, 'service')
+
+    const simple = makeProject()
+    try {
+      assert.throws(() => createAgentTask(simple.root, 'Проект', { type: 'service' }), /сначала выбери услугу/)
+    } finally {
+      rmSync(simple.root, { recursive: true, force: true })
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
