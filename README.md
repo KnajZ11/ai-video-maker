@@ -6,8 +6,8 @@
 
 ## Версия
 
-Текущая версия: **1.1.0** (2026-12-26). Источник — `lib/version.mjs` (`APP_NAME`, `APP_VERSION`,
-`APP_UPDATED`), список изменений — `CHANGELOG.md`. Версия видна на кнопке **«О приложении · v1.1.0»**
+Текущая версия: **1.2.0** (2026-12-27). Источник — `lib/version.mjs` (`APP_NAME`, `APP_VERSION`,
+`APP_UPDATED`), список изменений — `CHANGELOG.md`. Версия видна на кнопке **«О приложении · v1.2.0»**
 в боковой панели (окно «О приложении» показывает версию, дату и ссылки; подпись берётся из
 `GET /api/health`), в `GET /api/health` (`name`, `version`, `updated`) и в
 `node pult-edit.mjs --version` (`--json` — машинный вывод).
@@ -228,6 +228,15 @@
     (студия); открываются в новой вкладке браузера (`rel="noopener noreferrer"`). Окно закрывается
     по Esc, клику мимо и кнопке «Понятно», фокус возвращается на кнопку. Модуль `public/about.js`;
     на узком экране кнопка остаётся в верхней строке, строка разработчика скрыта.
+16. **Разбор референса.** Кнопка **«Разбор референса»** в шапке проекта (и команда в `Ctrl+K`):
+    модалка предлагает видео из папки проекта (`datalist` из материалов) или ссылку `http(s)` и
+    пожелания. Создаётся заявка `задания\<время> — Разбор референса.md`: агент измеряет
+    длительность/fps, смотрит без звука и со звуком, заполняет таблицу `t0–t1 / план / камера /
+    действие / свет / звук / титры / природа (съёмка, AI, код — гипотеза)`, считает ритм, пишет
+    рецепт и предлагает кадры для `шотлист.json`. Сам шот-лист и статусы кадров не меняются;
+    запись в ленту `reference-request`. API: `POST /api/reference-request?rel=<проект>` с
+    `{ ref, note }` (`lib/reference-request.mjs`, `public/reference-modal.js`). Идея — из
+    `rea-video`/`reav` (27.12.2026), процесс — `video-agent/references/reference-breakdown.md`.
 
 Оформление: тёмная боковая панель, светлые карточки, собственные модальные подтверждения; логотип
 без сине-фиолетового градиента; прогресс без сине-фиолетового градиента; на узком экране панель
@@ -270,10 +279,10 @@
 
 ```
 cd "D:\Проги\прожки\Из нета\Бизнес\Магазин V2\ИИ -контент\инструменты\studio"
-node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs test\version.test.mjs test\about.test.mjs
+node --test test\shotlist.test.mjs test\orders.test.mjs test\qa.test.mjs test\fit.test.mjs test\photos.test.mjs test\styles.test.mjs test\agent-task.test.mjs test\shot-types.test.mjs test\project-edit.test.mjs test\draft-request.test.mjs test\history.test.mjs test\pult-cli.test.mjs test\services.test.mjs test\tasks.test.mjs test\generations.test.mjs test\reviews.test.mjs test\assets.test.mjs test\examples.test.mjs test\export.test.mjs test\version.test.mjs test\about.test.mjs test\reference-request.test.mjs
 ```
 
-72 теста: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
+74 теста: проверка кадров, фото, файлов и описаний, отказы, бэкап/сохранение, цель (`targetDuration`) и
 стиль (`stylePreset`), тип (`kind`), задание агенту (файл задания, промпты, фото/файлы, статус «в работе»,
 проверка `agentTask`), каталог ракурсов (`shotType`: 26 вариантов, валидация, вставка в промпты, план и
 задание), подсказки ракурса по описанию/длительности/блоку, заявка «Доработка описаний» (файл, без
@@ -301,7 +310,9 @@ faststart по атомам, оценка эталонного и бракова
 версия приложения (`lib/version.mjs`, CLI `--version`/`-v`: semver, дата и синхронность `CHANGELOG.md`,
 `README.md` и `CACHE` в `sw.js`), окно «О приложении» (`test/about.test.mjs`: кнопка и строка
 разработчика в разметке, обе ссылки Instagram с `noopener noreferrer`, `/about.js` в статике и
-оболочке PWA, синхронность подписи «версия …» в README с `APP_VERSION`).
+оболочке PWA, синхронность подписи «версия …» в README с `APP_VERSION`), заявка «Разбор
+референса» (`lib/reference-request.mjs`: файл в `задания\`, видео из проекта или http(s)-ссылка,
+пожелания, кадры, отказы на длинный текст/обход пути/не-видео; шот-лист не меняется).
 
 ## Как устроен код
 
@@ -318,9 +329,10 @@ faststart по атомам, оценка эталонного и бракова
   добавление/удаление/перемещение кадров; `assets-panel.js`, `generations.js`, `reviews.js`,
   `export-modal.js` — новые панели и модалки; `dashboard.js` — проекты/заказы/примеры;
   `qa.js` — приёмка с профилями; `about.js` — кнопка «О приложении · v<версия>», подпись из
-  `/api/health`, окно «О приложении» с плитками Instagram. Кэш оболочки PWA — `avm-shell-<версия>`
-  (`sw.js`), подпись версии в боковой панели — `#open-about` / `#app-version` (заполняет
-  `about.js` из `/api/health`).
+  `/api/health`, окно «О приложении» с плитками Instagram; `reference-modal.js` — заявка «Разбор
+  референса» (`lib/reference-request.mjs`, `POST /api/reference-request`, без правки шот-листа).
+  Кэш оболочки PWA — `avm-shell-<версия>` (`sw.js`), подпись версии в боковой панели —
+  `#open-about` / `#app-version` (заполняет `about.js` из `/api/health`).
 
 ## Ограничения MVP
 

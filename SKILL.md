@@ -53,6 +53,10 @@ node pult-edit.mjs --help
   брать план в Markdown (`GET /api/export?rel=<проект>&format=md`) и проверять видео по профилю
   услуги (`POST /api/qa` с `{ rel, profile: "v1".."v6" | "reel" }`). Примеры готовых видео —
   `POST /api/examples?rel=<проект>` и `POST /api/examples/use` с `{ id, orderId, title }`.
+- Заявка «Разбор референса» — `POST /api/reference-request?rel=<проект>` с `{ ref, note }`
+  (`ref` — путь к видео в папке проекта или `http(s)`-ссылка): создаёт
+  `задания\<время> — Разбор референса.md`, шот-лист и статусы не меняет; процесс —
+  `video-agent/references/reference-breakdown.md`.
 - `409` / `data.code = "conflict"` значит, что файл уже изменили (владелец или другое окно).
   Не перезаписывай вслепую: сначала `preview`/`revision`, затем повтори правку на свежей ревизии.
 - `undo`/`redo` работают по снимкам в `история-версий` и `повтор-версий` (до 30, новая правка

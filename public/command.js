@@ -56,6 +56,7 @@ function buildActions() {
       { group: 'Проект', title: 'Лента правок', hint: 'кто и что менял', keywords: 'history activity журнал лента правки', run: () => window.dispatchEvent(new CustomEvent('studio:open-activity')) },
       { group: 'Проект', title: 'Экспорт плана', hint: 'Markdown, PDF или пример видео', keywords: 'export pdf markdown скачать печать пример', run: () => clickId('export-project') },
       { group: 'Проект', title: 'Записать генерацию', hint: 'журнал ИИ-запросов и токенов', keywords: 'generation генерация токены расход журнал', run: () => clickId('add-generation') },
+      { group: 'Проект', title: 'Разбор референса', hint: 'таймкоды, ритм, свет, звук, рецепт', keywords: 'reference референс разбор видео таймкоды пример', run: () => clickId('reference-request') },
       { group: 'Проект', title: 'Обновить из файла', hint: 'если правил агент', keywords: 'refresh reload обновить перечитать', run: () => window.dispatchEvent(new CustomEvent('studio:refresh-project')) },
       { group: 'Проект', title: 'Добавить кадр', hint: 'новый кадр в конец', keywords: 'add shot кадр добавить', run: () => { document.querySelector('.add-shot')?.click() } },
     )

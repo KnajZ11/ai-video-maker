@@ -130,6 +130,18 @@
   на `project-session.js`, `project-view.js`, `project-actions.js` и панели `assets-panel.js`,
   `generations.js`, `reviews.js`, `export-modal.js`.
 
+## Добавлено 27.12.2026 (v1.2.0)
+
+- **Разбор референса**: кнопка в шапке проекта и команда в палитре `Ctrl+K`; модалка с видео из
+  папки проекта (`datalist` из материалов) или ссылкой `http(s)` и пожеланиями; создаёт
+  `задания\… — Разбор референса.md` (`lib/reference-request.mjs`, `public/reference-modal.js`,
+  `POST /api/reference-request`). Шот-лист и статусы не меняются; запись в ленту
+  `reference-request`.
+- **Навыки**: `video-agent/references/reference-breakdown.md` (таблица планов, ритм, свет, звук,
+  рецепт, перенос в шот-лист) и `references/free-tools.md` (каталоги бесплатных ИИ, проверено
+  27.12.2026); в `3d-cartoon` — проверенные расширения Blender (AutoCam Free, Anim Reviewer —
+  кандидаты; Gaffer платный, Node Wrangler встроен).
+
 ## Следующие шаги (не сделано, ждёт решения)
 
 1. **Автозапись генераций** — журнал пока заполняется вручную (или агентом через API); прямых

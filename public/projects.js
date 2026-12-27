@@ -13,7 +13,7 @@ import {
   updateTimeline, updateSettingsBrief, settingsBrief, focusShot,
 } from './project-view.js'
 import {
-  saveProject, buildPrompts, showDraftModal, showAgentTaskModal,
+  saveProject, buildPrompts, showDraftModal, showAgentTaskModal, showReferenceModal,
   deleteCurrentOrder, moveProjectHistory, persistProject, applyFit,
   addShot, deleteShot, moveShot,
 } from './project-actions.js'
@@ -104,6 +104,7 @@ function renderProject() {
     h('button', { class: 'btn prompt-build', type: 'button', id: 'build-prompts', text: 'Собери промпты', onclick: () => buildPrompts(ctx) }),
     h('button', { class: 'btn agent-task', type: 'button', id: 'agent-task', text: 'Задание агенту', onclick: () => showAgentTaskModal(ctx) }),
     h('button', { class: 'btn draft-agent', type: 'button', id: 'draft-agent', text: 'Черновик агенту', title: 'Оставить заявку на идею или черновик кадров', onclick: () => showDraftModal(ctx) }),
+    h('button', { class: 'btn reference-request', type: 'button', id: 'reference-request', text: 'Разбор референса', title: 'Заявка агенту: разобрать видео-пример по таймкодам и предложить кадры', onclick: () => showReferenceModal(ctx) }),
     h('button', {
       class: `btn primary ${state.saveLabel === 'Сохранено' ? 'saved' : ''}`,
       id: 'save-project', type: 'button', text: state.saveLabel || 'Сохранить', onclick: () => saveProject(ctx),

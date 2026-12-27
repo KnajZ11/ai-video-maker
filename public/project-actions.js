@@ -7,6 +7,7 @@ import { fitDurations } from './fit.js'
 import { styleFromControls } from './project-view.js'
 import { openDraftModal } from './draft.js'
 import { openAgentTaskModal } from './agent-task.js'
+import { openReferenceModal } from './reference-modal.js'
 
 export async function sendProjectSave({ force = false } = {}) {
   const shots = state.project.shots
@@ -138,6 +139,36 @@ export async function buildPrompts(ctx) {
     state.projectMessage = h('div', { class: 'notice fail error-box', text: error.message })
     ctx.renderProject()
   }
+}
+
+export function showReferenceModal(ctx) {
+  if (!state.project) return
+  openReferenceModal({
+    project: state.project,
+    onSave: async () => {
+      ctx.syncDrafts()
+      await persistProject(ctx)
+    },
+    onCreated: async (result) => {
+      try {
+        const fresh = await api('/api/project?rel=' + encodeURIComponent(state.project.rel))
+        ctx.applyProjectData(fresh)
+        state.dirty = false
+        state.saveLabel = 'Сохранено'
+        state.projectMessage = h('div', { class: 'notice ok', text: `Заявка «Разбор референса» создана: ${result.file}. Скажи мне в чате: «Забери разбор референса из AI Video Maker».` })
+        ctx.renderProject()
+        showPlanModal({
+          title: 'Разбор референса',
+          subtitle: `${fresh.project || fresh.rel} · файл: ${result.file}`,
+          planText: result.taskText,
+          planFile: result.file,
+        })
+      } catch (error) {
+        state.projectMessage = h('div', { class: 'notice fail error-box', text: error.message })
+        ctx.renderProject()
+      }
+    },
+  })
 }
 
 export function showDraftModal(ctx) {
