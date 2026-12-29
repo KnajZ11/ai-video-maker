@@ -36,7 +36,7 @@ export function openAgentTaskModal({ project, onSave, onCreated }) {
       text: `Работать по рецепту услуги: локальный слой сначала, ИИ — только на утверждённые сцены в пределах бюджета (${service.durationsText}; ${service.format}).`,
     }] : []),
     { type: 'blender3d', title: '3D в Blender', text: 'Собрать сцену и болванку в Blender: камеры, движение, тайминг и playblast по кадрам шот-листа.' },
-    { type: 'master-frames', title: 'Мастер-кадры', text: 'Сделать мастер-кадры 9:16 по промптам мастер-кадра (promptFrame) и фото-референсам.' },
+    { type: 'master-frames', title: 'Мастер-кадры', text: 'Сделать мастер-кадр-раскадровку (большой ключевой кадр + 3–5 панелей фаз), отдельные чистые старт и финал для Keyframes по промптам мастер-кадра, раскадровки плана и оживления.' },
   ]
   const optionCards = options.map((option) => {
     const button = h('button', { class: 'btn primary', type: 'button', text: `Создать: ${option.title}`, onclick: () => choose(option.type) })

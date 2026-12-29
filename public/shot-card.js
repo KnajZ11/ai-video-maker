@@ -272,9 +272,11 @@ export function renderShotCard(shot, index, { onChange, onDelete, onMoveUp = nul
     photoBlock(shot, projectRel, onPhotosChange, onFilesChange),
   )
   const frameText = shot.promptFrame || shot.prompt || ''
+  const boardText = shot.promptBoard || ''
   const videoText = shot.promptVideo || ''
   const promptsBlock = h('div', { class: 'prompt-list' },
     promptSection('Мастер-кадр (картинка)', frameText, 'Я соберу промпт мастер-кадра из твоего описания и фото. Здесь он появится после сборки.'),
+    promptSection('Раскадровка плана (лист фаз)', boardText, 'Собирается для стилей без Blender: большой ключевой кадр + 3–5 панелей фаз одного движения. Для Blender вместо листа — полный превиз.'),
     promptSection('Оживление (видео)', videoText, 'Я соберу промпт оживления из твоего описания. Здесь он появится после сборки.'),
   )
 

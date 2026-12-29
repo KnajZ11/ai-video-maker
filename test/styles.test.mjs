@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inferStylePreset, routeForShot, publicStyles } from '../lib/styles.mjs'
-import { composeFramePrompt, composeVideoPrompt, effectiveIdea, buildPlan, toolHintsForStyle } from '../lib/plan-builder.mjs'
+import { composeFramePrompt, composeBoardPrompt, storyboardPanelCount, composeVideoPrompt, effectiveIdea, buildPlan, toolHintsForStyle } from '../lib/plan-builder.mjs'
 import { buildPromptsForProject } from '../lib/build-service.mjs'
 
 test('inferStylePreset: узнаёт фотореализм и мультфильмы, уважает stylePreset', () => {
@@ -44,6 +44,29 @@ test('composeFramePrompt и composeVideoPrompt: стиль, описание, ф
   assert.equal(composeVideoPrompt({ id: '1', title: 'x', duration: 2, idea: '' }, 'photo'), null)
 })
 
+test('composeBoardPrompt: лист раскадровки плана для стилей без Blender, 3–5 панелей по длительности', () => {
+  const shot = {
+    id: '3', title: 'Кот и гайки', duration: 4, idea: 'Кот закручивает гайки на колесе',
+    endsOn: 'Кот опускает ключ, колесо на ступице', photos: ['референсы/3/кот.png'],
+  }
+  assert.equal(storyboardPanelCount({ duration: 2 }), 3)
+  assert.equal(storyboardPanelCount({ duration: 4 }), 4)
+  assert.equal(storyboardPanelCount({ duration: 6 }), 5)
+  const board = composeBoardPrompt(shot, 'cartoon3d', { styleText: '3D-мультфильм', negatives: 'лишние лапы' })
+  assert.match(board, /Раскадровка одного плана 3 — Кот и гайки/)
+  assert.match(board, /большой ключевой кадр и лента из 4 панелей/)
+  assert.match(board, /старт.*финал/i)
+  assert.match(board, /Финал: Кот опускает ключ, колесо на ступице/)
+  assert.match(board, /один ракурс, одна камера, один герой/)
+  assert.match(board, /кот\.png/)
+  assert.match(board, /Не показывать: лишние лапы/)
+  assert.equal(composeBoardPrompt(shot, 'blender3d'), null)
+  assert.equal(composeBoardPrompt({ id: '1', title: 'x', duration: 3, idea: '' }, 'photo'), null)
+  const video = composeVideoPrompt(shot, 'photo')
+  assert.match(video, /Для Keyframes: первый кадр — чистый старт, последний — чистый финал/)
+  assert.match(video, /лист раскадровки в генерацию не отправлять/)
+})
+
 test('buildPlan: полный превиз в Blender прописан для всех кадров стиля blender3d', () => {
   const shots = [{ id: '1', title: 'Кадр', duration: 3, idea: 'Машина в повороте', promptFrame: 'Кадр-промпт', promptVideo: 'Видео-промпт' }]
   const plan = buildPlan({ projectName: 'Тест', styleId: 'blender3d', styleText: '3D', targetDuration: 20, shots })
@@ -60,6 +83,30 @@ test('buildPlan: полный превиз в Blender прописан для в
   assert.ok(plan.indexOf('## Кадры') > 0 && plan.indexOf('## Кадры') < plan.indexOf('## Порядок работы'))
   assert.ok(plan.indexOf('**Промпт мастер-кадра:** Кадр-промпт') < plan.indexOf('## Порядок работы'))
   assert.ok(plan.indexOf('## Порядок работы') < plan.indexOf('## Превиз в Blender'))
+})
+
+test('buildPromptsForProject: для blender3d не собирает promptBoard и очищает старый лист', () => {
+  const root = mkdtempSync(join(tmpdir(), 'studio-blender-'))
+  try {
+    const dir = join(root, 'Проект')
+    mkdirSync(dir)
+    const original = {
+      project: 'Проект', style: '3D-сцена', stylePreset: 'blender3d', targetDuration: 10,
+      shots: [{ id: '1', title: 'Кадр', duration: 3, idea: 'Машина в повороте', promptBoard: 'старый лист' }],
+    }
+    writeFileSync(join(dir, 'шотлист.json'), JSON.stringify(original, null, 2), 'utf8')
+    buildPromptsForProject(root, 'Проект')
+    const saved = JSON.parse(readFileSync(join(dir, 'шотлист.json'), 'utf8'))
+    assert.equal(saved.shots[0].promptBoard, undefined)
+    assert.ok(saved.shots[0].promptFrame)
+    assert.ok(saved.shots[0].promptVideo)
+    const plan = readFileSync(join(dir, 'промпты', 'план-сборки.md'), 'utf8')
+    assert.match(plan, /полного видео-превиза в Blender по всем кадрам/)
+    assert.doesNotMatch(plan, /## Раскадровка плана \(лист фаз\)/)
+    assert.doesNotMatch(plan, /Промпт раскадровки плана/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('toolHintsForStyle: для графики генерация не обязательна, для blender3d основа — Blender', () => {
@@ -93,7 +140,11 @@ test('buildPromptsForProject: пишет promptFrame и promptVideo, план и
     assert.match(saved.shots[0].promptFrame, /Мастер-кадр 1 — Кадр/)
     assert.match(saved.shots[0].promptFrame, /Олень у обочины/)
     assert.match(saved.shots[0].promptFrame, /олень\.png/)
+    assert.match(saved.shots[0].promptBoard, /Раскадровка одного плана 1 — Кадр/)
+    assert.match(saved.shots[0].promptBoard, /лента из 3 панелей/)
+    assert.match(saved.shots[0].promptBoard, /один герой, одежда, свет и фон/)
     assert.match(saved.shots[0].promptVideo, /Оживление мастер-кадра 1 — Кадр/)
+    assert.match(saved.shots[0].promptVideo, /Keyframes/)
     assert.equal(saved.shots[0].prompt, undefined)
     assert.equal(saved.shots[0].idea, 'Олень у обочины')
     assert.equal(saved.shots[1].promptFrame, undefined)
@@ -101,6 +152,8 @@ test('buildPromptsForProject: пишет promptFrame и promptVideo, план и
     assert.ok(existsSync(join(dir, 'промпты', 'план-сборки.md')))
     const plan = readFileSync(join(dir, 'промпты', 'план-сборки.md'), 'utf8')
     assert.match(plan, /Промпт мастер-кадра:\*\* Фотореалистичная съёмка\. Мастер-кадр 1/)
+    assert.match(plan, /Промпт раскадровки плана:\*\* Фотореалистичная съёмка\. Раскадровка одного плана 1/)
+    assert.match(plan, /## Раскадровка плана \(лист фаз\)/)
     assert.match(plan, /Промпт оживления:\*\* Оживление мастер-кадра 1/)
     assert.match(plan, /Описание своими словами:\*\* — не заполнено —/)
     assert.match(plan, /способ и инструмент под каждый кадр выбираю я/i)

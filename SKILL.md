@@ -36,7 +36,7 @@ node pult-edit.mjs --help
 ```
 
 Поля кадра: `title`, `duration`, `idea`, `status`, `block`, `shotType`, `promptFrame`,
-`promptVideo`, `endsOn`, `photos`, `files`. Настройки: `project`, `kind`, `stylePreset`,
+`promptBoard`, `promptVideo`, `endsOn`, `photos`, `files`. Настройки: `project`, `kind`, `stylePreset`,
 `targetDuration`, `service` (коды `ad`, `v1`–`v6`; регистр не важен, `null` убирает услугу).
 `expectedRevision` можно не указывать — CLI сам берёт текущую ревизию.
 

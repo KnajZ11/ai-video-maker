@@ -130,6 +130,15 @@
   на `project-session.js`, `project-view.js`, `project-actions.js` и панели `assets-panel.js`,
   `generations.js`, `reviews.js`, `export-modal.js`.
 
+## Добавлено 29.12.2026 (v1.3.0)
+
+- **Раскадровка одного плана** (`promptBoard`) для стилей без Blender: `composeBoardPrompt` в
+  `lib/plan-builder.mjs` собирает лист «большой ключевой кадр + 3–5 панелей фаз» (панели 3–5 по
+  длительности); `lib/build-service.mjs` пишет поле в шот-лист, для `blender3d` очищает.
+  Блок в карточке кадра (`public/shot-card.js`), строка в плане сборки и раздел «Раскадровка
+  плана (лист фаз)», задания агенту и заявка «Доработка описаний», экспорт MD/HTML, `PATCH`,
+  примеры видео. `promptVideo` дополнен правилом Keyframes. Тест — `test/styles.test.mjs`.
+
 ## Добавлено 27.12.2026 (v1.2.0)
 
 - **Разбор референса**: кнопка в шапке проекта и команда в палитре `Ctrl+K`; модалка с видео из
