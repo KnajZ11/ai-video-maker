@@ -58,26 +58,49 @@ export function servicePanel(ctx) {
   )
 }
 
+const STYLE_CARD_FIELDS = [
+  ['look', 'Картинка'], ['light', 'Свет'], ['color', 'Цвет и фактура'], ['camera', 'Камера и оптика'],
+  ['motion', 'Движение'], ['fits', 'Когда брать'], ['avoid', 'Чего избегать'],
+]
+
+function styleCardNode(style) {
+  const card = style?.card
+  if (!card) return null
+  const rows = STYLE_CARD_FIELDS
+    .filter(([key]) => String(card[key] || '').trim())
+    .flatMap(([key, label]) => [h('dt', { text: label }), h('dd', { text: card[key] })])
+  if (!rows.length) return null
+  return h('details', { class: 'style-card', id: 'style-card' },
+    h('summary', { text: 'Карточка стиля' }),
+    h('dl', { class: 'style-card-grid' }, ...rows),
+  )
+}
+
 export function stylePanel(ctx) {
   const current = state.styleDraft
+  const found = (state.styles || []).find((item) => item.id === current)
   const select = h('select', {
     id: 'style-select',
     onchange: () => {
       state.styleDraft = styleFromControls()
-      const found = (state.styles || []).find((item) => item.id === state.styleDraft)
+      const next = (state.styles || []).find((item) => item.id === state.styleDraft)
       const note = document.getElementById('style-note')
-      if (note) note.textContent = found ? found.description : 'Стиль не выбран — от него зависит маршрут: 3D-превиз в Blender, Syntx или 2D-графика.'
+      if (note) note.textContent = next ? next.description : 'Стиль не выбран — от него зависит маршрут: 3D-превиз в Blender, Syntx или 2D-графика.'
+      const host = document.getElementById('style-card-host')
+      const card = styleCardNode(next)
+      if (host) host.replaceChildren(...(card ? [card] : []))
       ctx.markDirty()
       updateSettingsBrief()
     },
   },
   h('option', { value: '', selected: !current, text: 'не выбран' }),
   ...(state.styles || []).map((item) => h('option', { value: item.id, selected: item.id === current, text: item.label })))
-  const description = (state.styles || []).find((item) => item.id === current)?.description
+  const description = found?.description
     || 'Стиль не выбран — от него зависит маршрут: 3D-превиз в Blender, Syntx или 2D-графика.'
   return h('div', { class: 'style-panel' },
     h('label', { class: 'field' }, 'В каком стиле делать', select),
     h('div', { class: 'muted small style-note', id: 'style-note', text: description }),
+    h('div', { id: 'style-card-host' }, styleCardNode(found)),
   )
 }
 

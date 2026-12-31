@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { inferStylePreset, routeForShot, publicStyles } from '../lib/styles.mjs'
+import { inferStylePreset, routeForShot, publicStyles, styleCard, is2DStyle } from '../lib/styles.mjs'
+import { STYLE_CARD_FIELDS } from '../lib/style-cards.mjs'
 import { composeFramePrompt, composeBoardPrompt, storyboardPanelCount, composeVideoPrompt, effectiveIdea, buildPlan, toolHintsForStyle } from '../lib/plan-builder.mjs'
 import { buildPromptsForProject } from '../lib/build-service.mjs'
 
@@ -15,6 +16,31 @@ test('inferStylePreset: узнаёт фотореализм и мультфил�
   assert.equal(inferStylePreset({ style: '', stylePreset: 'blender3d' }), 'blender3d')
   assert.equal(inferStylePreset({ style: '' }), null)
   assert.ok(publicStyles().length >= 6)
+})
+
+test('карточки стилей: у каждого пресета заполнены все поля, новые 2D-стили распознаются и идут по 2D-маршруту', () => {
+  const styles = publicStyles()
+  for (const style of styles) {
+    const card = style.card
+    assert.ok(card, `нет карточки у стиля ${style.id}`)
+    for (const [key] of STYLE_CARD_FIELDS) {
+      assert.ok(typeof card[key] === 'string' && card[key].length > 10, `пустое поле ${key} у ${style.id}`)
+    }
+    assert.equal(styleCard(style.id).look, card.look)
+  }
+  assert.equal(styleCard('nope'), null)
+  assert.equal(is2DStyle('cartoon2d'), true)
+  for (const id of ['cartoon_classic', 'anime_watercolor', 'retro_cartoon', 'french_comic']) {
+    assert.equal(is2DStyle(id), true)
+    assert.equal(routeForShot(id).lane, '2d')
+    assert.match(routeForShot(id).where, /2D-мультфильм/)
+  }
+  assert.equal(is2DStyle('photo'), false)
+  assert.equal(inferStylePreset({ style: 'Акварельное аниме с большими глазами' }), 'anime_watercolor')
+  assert.equal(inferStylePreset({ style: 'Стильный французский комикс' }), 'french_comic')
+  assert.equal(inferStylePreset({ style: 'Ретромультик с зерном плёнки' }), 'retro_cartoon')
+  assert.equal(inferStylePreset({ style: 'Рисованная классическая анимация' }), 'cartoon_classic')
+  assert.equal(inferStylePreset({ style: 'Рисованный 2D-мультфильм' }), 'cartoon2d')
 })
 
 test('routeForShot: маршрут зависит только от стиля, без выбора инструмента владельцем', () => {
@@ -77,6 +103,9 @@ test('buildPlan: полный превиз в Blender прописан для в
   assert.match(plan, /\*\*Промпт оживления:\*\* Видео-промпт/)
   assert.doesNotMatch(plan, /\*\*Инструмент:\*\*/)
   assert.match(plan, /## Чем можно сделать \(подсказка, не обязательство\)/)
+  assert.match(plan, /\*\*Карточка стиля:\*\*/)
+  assert.match(plan, /- Свет: /)
+  assert.match(plan, /- Чего избегать: /)
   assert.match(plan, /Nano Banana/)
   assert.match(plan, /Seedance/)
   assert.match(plan, /без ответа про бюджет/)

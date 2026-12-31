@@ -188,6 +188,19 @@ label.field > input, label.field > select, label.field > textarea { color: var(-
 }
 .style-panel .field { max-width: 420px; }
 .style-note { line-height: 1.45; }
+.style-card { border: 1px solid #e1e8f2; border-radius: 10px; background: #fff; padding: 0 10px; }
+.style-card summary { display: flex; align-items: center; gap: 6px; padding: 7px 0; cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 600; color: #334155; }
+.style-card summary::-webkit-details-marker { display: none; }
+.style-card summary::before { content: '▸'; font-size: 11px; color: #94a3b8; transition: transform .15s; }
+.style-card[open] summary::before { transform: rotate(90deg); }
+.style-card-grid { display: grid; grid-template-columns: minmax(92px, 118px) minmax(0, 1fr); gap: 4px 10px; margin: 0 0 9px; font-size: 12.5px; line-height: 1.4; }
+.style-card-grid dt { color: var(--muted); }
+.style-card-grid dd { margin: 0; color: var(--ink); }
+@media (max-width: 900px) {
+  .style-card-grid { grid-template-columns: 1fr; gap: 1px 0; }
+  .style-card-grid dt { font-weight: 600; margin-top: 5px; }
+  .style-card-grid dd { margin-bottom: 3px; }
+}
 .service-panel .field { max-width: 520px; }
 .service-budget { line-height: 1.45; }
 .service-budget.over { color: var(--fail); }

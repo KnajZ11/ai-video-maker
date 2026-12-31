@@ -130,6 +130,18 @@
   на `project-session.js`, `project-view.js`, `project-actions.js` и панели `assets-panel.js`,
   `generations.js`, `reviews.js`, `export-modal.js`.
 
+## Добавлено 31.12.2026 (v1.4.0)
+
+- **Карточки стилей**: `lib/style-cards.mjs` (`STYLE_CARDS`, `STYLE_CARD_FIELDS`) — по семь полей
+  на стиль (картинка, свет, цвет и фактура, камера и оптика, движение, когда брать, чего
+  избегать); `styleCard()` и `publicStyles()` в `lib/styles.mjs` отдают карточку в API и UI.
+  В `public/project-view.js` — раскрывающийся блок «Карточка стиля» под описанием (обновляется
+  при смене стиля), стили в `public/style.css`. В `lib/plan-builder.mjs` карточка печатается в
+  плане сборки. Стилевая фраза `promptStyle` и сборка промптов не менялись.
+- **Новые 2D-пресеты**: `cartoon_classic`, `anime_watercolor`, `retro_cartoon`, `french_comic` —
+  общий 2D-маршрут (`is2DStyle`, `routeForShot`), `toolHintsForStyle`, распознавание в
+  `inferStylePreset`. Тесты — `test/styles.test.mjs`.
+
 ## Добавлено 29.12.2026 (v1.3.0)
 
 - **Раскадровка одного плана** (`promptBoard`) для стилей без Blender: `composeBoardPrompt` в
